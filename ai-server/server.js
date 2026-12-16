@@ -173,9 +173,37 @@ const server = http.createServer(async (req, res) => {
 
     const result = await providerResponse.json().catch(() => ({}));
     if (!providerResponse.ok) {
-      const status = providerResponse.status === 401 || providerResponse.status === 403 ? 502 : 502;
-      return send(res, status, {
-        error: "تعذر إكمال الطلب إلى OpenAI. تحقق من المفتاح وصلاحيات المشروع والرصيد، ثم حاول مجدداً."
+      const providerError = result && typeof result.error === "object" ? result.error : {};
+      const providerCode = String(providerError.code || providerError.type || "unknown").slice(0, 100);
+      const providerMessage = String(providerError.message || "OpenAI request failed").replace(/[\\r\\n\\t]+/g, " ").slice(0, 420);
+      const requestId = String(providerResponse.headers.get("x-request-id") || "").slice(0, 120);
+
+      // Log only provider diagnostics. Never log the API key or request content.
+      console.error("OpenAI request failed", JSON.stringify({
+        status: providerResponse.status,
+        code: providerCode,
+        param: String(providerError.param || "").slice(0, 100),
+        requestId,
+        model: OPENAI_MODEL,
+        message: providerMessage
+      }));
+
+      let userMessage = "فشل اتصال OpenAI (HTTP " + providerResponse.status + "). ";
+      if (providerResponse.status === 401) userMessage += "مفتاح API غير صالح أو ملغى. راجع المفتاح في Render.";
+      else if (providerResponse.status === 403) userMessage += "المفتاح لا يملك صلاحية الوصول إلى النموذج أو المشروع المحدد.";
+      else if (providerResponse.status === 404) userMessage += "النموذج أو مسار API غير متاح لهذا المشروع.";
+      else if (providerResponse.status === 429) userMessage += "تم بلوغ حد الاستخدام أو نفد رصيد API. افحص Billing وLimits في منصة API.";
+      else if (providerResponse.status === 400) userMessage += "رفضت OpenAI صيغة الطلب أو أحد إعداداته.";
+      else userMessage += "تحقق من حالة خدمة OpenAI وإعدادات المشروع.";
+
+      return send(res, 502, {
+        error: userMessage,
+        diagnostic: {
+          providerStatus: providerResponse.status,
+          code: providerCode,
+          message: providerMessage,
+          requestId
+        }
       }, origin);
     }
 
