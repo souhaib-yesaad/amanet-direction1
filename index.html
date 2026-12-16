@@ -1335,7 +1335,7 @@ async function assistantSend(){
  }catch(error){assistantHistory.push({role:'assistant',content:(currentLang==='ar'?'تعذر الاتصال بالمساعد الذكي: ':'Impossible de joindre l’assistant IA : ')+error.message});if(assistantHistory.length>16)assistantHistory=assistantHistory.slice(-16);}
  finally{if(btn){btn.disabled=false;btn.textContent=currentLang==='ar'?'إرسال إلى المساعد':'Envoyer à l’assistant';}assistantRender();}
 }
-function plannerAsk(){
+async function plannerAsk(){
  const q=(document.getElementById('plannerAsk')?.value||'').trim(),out=document.getElementById('plannerAnswer'),status=document.getElementById('plannerAiStatus'),btn=document.getElementById('plannerAskBtn');
  if(!q||!out)return;
  if(btn){btn.disabled=true;btn.textContent=currentLang==='ar'?'جارٍ التحليل…':'Analyse…';}
