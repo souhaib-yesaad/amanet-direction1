@@ -3,6 +3,8 @@ import http from "node:http";
 const PORT = Number(process.env.PORT || 10000);
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY || "";
 const OPENAI_MODEL = process.env.OPENAI_MODEL || "gpt-6.2-sol";
+const GROQ_API_KEY = process.env.GROQ_API_KEY || "";
+const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 const ALLOWED_ORIGIN = (process.env.ALLOWED_ORIGIN || "https://amanet-direction1.onrender.com").replace(/\/$/, "");
 const MAX_BODY_BYTES = 48 * 1024;
 const WINDOW_MS = 15 * 60 * 1000;
@@ -89,8 +91,10 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && url.pathname === "/health") {
     return send(res, 200, {
       status: "ok",
-      configured: Boolean(OPENAI_API_KEY),
-      model: OPENAI_MODEL
+      configured: Boolean(GROQ_API_KEY || OPENAI_API_KEY),
+      providers: { groq: Boolean(GROQ_API_KEY), openai: Boolean(OPENAI_API_KEY) },
+      primary: GROQ_API_KEY ? "groq" : "openai",
+      models: { groq: GROQ_MODEL, openai: OPENAI_MODEL }
     }, origin);
   }
 
@@ -98,8 +102,8 @@ const server = http.createServer(async (req, res) => {
     return send(res, 404, { error: "Not found" }, origin);
   }
 
-  if (!OPENAI_API_KEY) {
-    return send(res, 503, { error: "لم تتم إضافة مفتاح OpenAI إلى إعدادات الخادم بعد." }, origin);
+  if (!GROQ_API_KEY && !OPENAI_API_KEY) {
+    return send(res, 503, { error: "لم تتم إضافة مفاتيح مزوّدي الذكاء الاصطناعي إلى إعدادات الخادم." }, origin);
   }
   if (!rateLimit(req)) {
     return send(res, 429, { error: "تم تجاوز عدد الطلبات المسموح مؤقتاً. حاول بعد قليل." }, origin);
@@ -145,71 +149,157 @@ const server = http.createServer(async (req, res) => {
       "Format responses with short paragraphs and useful bullet points. Avoid Markdown tables unless requested."
     ].join(String.fromCharCode(10));
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 65000);
-    let providerResponse;
-    try {
-      providerResponse = await fetch("https://api.openai.com/v1/responses", {
-        method: "POST",
-        headers: {
-          "Authorization": "Bearer " + OPENAI_API_KEY,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: OPENAI_MODEL,
-          reasoning: { effort: "low" },
-          max_output_tokens: 1200,
-          instructions,
-          input: [
-            ...history.map(item => ({ role: item.role, content: [{ type: "input_text", text: item.content }] })),
-            { role: "user", content: [{ type: "input_text", text: "Question: " + question + " | Current schedule context (JSON): " + JSON.stringify(safeContext) }] }
-          ]
-        }),
-        signal: controller.signal
-      });
-    } finally {
-      clearTimeout(timeout);
+    async function callGroq() {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 65000);
+      try {
+        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + GROQ_API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: GROQ_MODEL,
+            max_tokens: 1200,
+            messages: [
+              { role: "system", content: instructions },
+              ...history.map(item => ({ role: item.role, content: item.content })),
+              { role: "user", content: "Question: " + question + " | Current schedule context (JSON): " + JSON.stringify(safeContext) }
+            ]
+          }),
+          signal: controller.signal
+        });
+        const data = await response.json().catch(() => ({}));
+        const message = data && data.error && typeof data.error === "object" ? data.error : {};
+        const text = data && data.choices && data.choices[0] && data.choices[0].message
+          ? data.choices[0].message.content : "";
+        return {
+          provider: "groq",
+          response,
+          data,
+          answer: typeof text === "string" ? text.trim() : "",
+          code: String(message.code || message.type || "unknown").slice(0, 100),
+          message: String(message.message || "Groq request failed").replace(/[\\r\\n\\t]+/g, " ").slice(0, 420),
+          requestId: String(response.headers.get("x-request-id") || "").slice(0, 120)
+        };
+      } finally {
+        clearTimeout(timeout);
+      }
     }
 
-    const result = await providerResponse.json().catch(() => ({}));
-    if (!providerResponse.ok) {
-      const providerError = result && typeof result.error === "object" ? result.error : {};
-      const providerCode = String(providerError.code || providerError.type || "unknown").slice(0, 100);
-      const providerMessage = String(providerError.message || "OpenAI request failed").replace(/[\\r\\n\\t]+/g, " ").slice(0, 420);
-      const requestId = String(providerResponse.headers.get("x-request-id") || "").slice(0, 120);
+    async function callOpenAI() {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 65000);
+      try {
+        const response = await fetch("https://api.openai.com/v1/responses", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + OPENAI_API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: OPENAI_MODEL,
+            reasoning: { effort: "low" },
+            max_output_tokens: 1200,
+            instructions,
+            input: [
+              ...history.map(item => ({ role: item.role, content: [{ type: "input_text", text: item.content }] })),
+              { role: "user", content: [{ type: "input_text", text: "Question: " + question + " | Current schedule context (JSON): " + JSON.stringify(safeContext) }] }
+            ]
+          }),
+          signal: controller.signal
+        });
+        const data = await response.json().catch(() => ({}));
+        const error = data && typeof data.error === "object" ? data.error : {};
+        return {
+          provider: "openai",
+          response,
+          data,
+          answer: response.ok ? extractText(data) : "",
+          code: String(error.code || error.type || "unknown").slice(0, 100),
+          message: String(error.message || "OpenAI request failed").replace(/[\\r\\n\\t]+/g, " ").slice(0, 420),
+          requestId: String(response.headers.get("x-request-id") || "").slice(0, 120)
+        };
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
 
-      // Log only provider diagnostics. Never log the API key or request content.
-      console.error("OpenAI request failed", JSON.stringify({
-        status: providerResponse.status,
-        code: providerCode,
-        param: String(providerError.param || "").slice(0, 100),
-        requestId,
-        model: OPENAI_MODEL,
-        message: providerMessage
-      }));
+    let outcome = null;
+    let primaryFailure = null;
+    if (GROQ_API_KEY) {
+      try {
+        outcome = await callGroq();
+        if (!outcome.response.ok || !outcome.answer) {
+          primaryFailure = outcome;
+          console.error("Groq request failed", JSON.stringify({
+            status: outcome.response.status, code: outcome.code,
+            requestId: outcome.requestId, model: GROQ_MODEL, message: outcome.message
+          }));
+          outcome = null;
+        }
+      } catch (error) {
+        primaryFailure = { provider: "groq", status: error.name === "AbortError" ? 504 : 0,
+          code: error.name || "network_error", message: String(error.message || "Groq network error").slice(0, 300) };
+        console.error("Groq connection failed", JSON.stringify({
+          status: primaryFailure.status, code: primaryFailure.code, model: GROQ_MODEL,
+          message: primaryFailure.message
+        }));
+      }
+    }
 
-      let userMessage = "فشل اتصال OpenAI (HTTP " + providerResponse.status + "). ";
-      if (providerResponse.status === 401) userMessage += "مفتاح API غير صالح أو ملغى. راجع المفتاح في Render.";
-      else if (providerResponse.status === 403) userMessage += "المفتاح لا يملك صلاحية الوصول إلى النموذج أو المشروع المحدد.";
-      else if (providerResponse.status === 404) userMessage += "النموذج أو مسار API غير متاح لهذا المشروع.";
-      else if (providerResponse.status === 429) userMessage += "تم بلوغ حد الاستخدام أو نفد رصيد API. افحص Billing وLimits في منصة API.";
-      else if (providerResponse.status === 400) userMessage += "رفضت OpenAI صيغة الطلب أو أحد إعداداته.";
-      else userMessage += "تحقق من حالة خدمة OpenAI وإعدادات المشروع.";
+    if (!outcome && OPENAI_API_KEY) {
+      try {
+        outcome = await callOpenAI();
+        if (!outcome.response.ok || !outcome.answer) {
+          console.error("OpenAI fallback failed", JSON.stringify({
+            status: outcome.response.status, code: outcome.code,
+            requestId: outcome.requestId, model: OPENAI_MODEL, message: outcome.message
+          }));
+          const failed = outcome;
+          outcome = null;
+          if (!primaryFailure) primaryFailure = failed;
+        }
+      } catch (error) {
+        console.error("OpenAI fallback connection failed", JSON.stringify({
+          status: error.name === "AbortError" ? 504 : 0,
+          code: error.name || "network_error",
+          model: OPENAI_MODEL,
+          message: String(error.message || "OpenAI network error").slice(0, 300)
+        }));
+      }
+    }
 
+    if (!outcome) {
+      const failure = primaryFailure || {};
+      const status = failure.status || (GROQ_API_KEY ? 502 : 503);
+      let userMessage = "تعذّر الحصول على إجابة من مزوّدي الذكاء الاصطناعي.";
+      if (status === 401) userMessage += " تحقق من صلاحية مفتاح API.";
+      else if (status === 403) userMessage += " تحقق من صلاحيات المفتاح والوصول إلى النموذج.";
+      else if (status === 404) userMessage += " النموذج المحدد غير متاح؛ راجع إعداد اسم النموذج.";
+      else if (status === 429) userMessage += " تم بلوغ حد الاستخدام أو نفد الرصيد لدى المزوّد.";
+      else if (status === 400) userMessage += " رفض المزوّد صيغة الطلب.";
+      else if (status === 504) userMessage += " انتهت مهلة الاتصال.";
+      else userMessage += " افحص سجلات Render وإعدادات المفاتيح.";
       return send(res, 502, {
         error: userMessage,
         diagnostic: {
-          providerStatus: providerResponse.status,
-          code: providerCode,
-          message: providerMessage,
-          requestId
+          primaryProvider: GROQ_API_KEY ? "groq" : "openai",
+          failedProvider: failure.provider || "unknown",
+          providerStatus: status,
+          code: failure.code || "unknown",
+          message: failure.message || "",
+          requestId: failure.requestId || "",
+          fallbackConfigured: Boolean(OPENAI_API_KEY)
         }
       }, origin);
     }
 
+    const result = outcome.data;
     const answer = extractText(result);
     if (!answer) return send(res, 502, { error: "لم يُرجع النموذج إجابة نصية. حاول مرة أخرى." }, origin);
-    return send(res, 200, { answer, model: OPENAI_MODEL }, origin);
+    return send(res, 200, { answer, provider: outcome.provider, model: outcome.provider === "groq" ? GROQ_MODEL : OPENAI_MODEL }, origin);
   } catch (error) {
     const status = error.status || (error.name === "AbortError" ? 504 : 500);
     return send(res, status, {
