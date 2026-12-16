@@ -162,7 +162,7 @@ const server = http.createServer(async (req, res) => {
           instructions,
           input: [
             ...history.map(item => ({ role: item.role, content: [{ type: "input_text", text: item.content }] })),
-            { role: "user", content: [{ type: "input_text", text: "Question:\\n" + question + "\\n\\nCurrent schedule context (JSON):\\n" + JSON.stringify(safeContext) }] }
+            { role: "user", content: [{ type: "input_text", text: "Question: " + question + " | Current schedule context (JSON): " + JSON.stringify(safeContext) }] }
           ]
         }),
         signal: controller.signal
