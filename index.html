@@ -1,3 +1,1242 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta name="data-architecture" content="local-first; IndexedDB; future API adapter">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173f74">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon.svg">
+<title>Amanet de Direction — Système Intégré</title>
+<style>
+:root{
+  --sonelgaz-blue:#123b73;
+  --sonelgaz-blue-2:#1d4f8f;
+  --sonelgaz-orange:#e47c18;
+  --sonelgaz-orange-2:#f09a2f;
+  --panel:#eef0f4;
+  --mint:#e3f2ed;
+  --line:#d9dce2;
+  --text:#30343a;
+  --muted:#777d84;
+  --white:#fff;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font-family:Arial, Helvetica, sans-serif;
+  background:#f3f3f3;
+  color:var(--text);
+  overflow:hidden;
+}
+button,input,textarea,select{font:inherit}
+.app{
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  background:#f7f7f7;
+}
+
+/* Header & Nav */
+.topbar{
+  height:74px;
+  background:#fff;
+  border-bottom:1px solid #d8d8d8;
+  display:flex;
+  align-items:flex-end;
+  padding:0 22px;
+}
+.brand-mini{
+  width:66px;height:48px;
+  display:flex;align-items:center;justify-content:center;
+  margin-right:20px;
+}
+.logo-mark{position:relative;width:38px;height:28px;}
+.logo-mark:before,.logo-mark:after{content:"";position:absolute;border-radius:50%;}
+.logo-mark:before{width:25px;height:25px;left:0;top:1px;background:#f3a31c;box-shadow:13px 0 0 #e77919;}
+.logo-mark:after{width:18px;height:18px;left:9px;top:6px;background:#fff;clip-path:polygon(0 20%,100% 0,72% 100%,40% 65%);}
+
+.mainnav{display:flex;align-items:stretch;height:100%;gap:5px;overflow-x:auto;}
+.mainnav button{
+  border:0;background:transparent;padding:0 17px;color:#4d5258;font-size:14px;
+  cursor:pointer;border-bottom:4px solid transparent;white-space:nowrap;
+}
+.mainnav button:hover,.mainnav button.active{
+  color:var(--sonelgaz-blue);border-bottom-color:var(--sonelgaz-orange);background:#fafafa;
+}
+
+.titlebar{
+  height:66px;background:linear-gradient(90deg,#173d72,#23538d);color:white;
+  display:flex;align-items:center;padding:0 30px;box-shadow:inset 0 -1px rgba(0,0,0,.15);
+}
+.titlebar .title{font-size:25px;font-weight:700;letter-spacing:.2px;}
+.titlebar .accent{color:#ef821b;margin-left:9px;}
+.titlebar .subtitle{margin-left:auto;opacity:.82;font-size:13px;}
+.global-backup-actions{display:flex;gap:7px;align-items:center;margin-left:14px}
+.global-backup-actions button{border:1px solid #d5e0eb;background:#fff;color:#173f74;border-radius:5px;padding:7px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.global-backup-actions button:first-child{background:#173f74;color:#fff;border-color:#173f74}
+.global-backup-actions button:hover{filter:brightness(.96)}
+@media(max-width:900px){.titlebar{height:auto;min-height:66px;flex-wrap:wrap;gap:8px;padding-top:10px;padding-bottom:10px}.titlebar .subtitle{margin-left:0}.global-backup-actions{margin-left:auto}}
+@media(max-width:560px){.global-backup-actions{width:100%;margin:0}.global-backup-actions button{flex:1}}
+
+.section-strip{
+  height:42px;background:linear-gradient(90deg,#c96812,#e17b19);color:white;
+  display:flex;align-items:center;padding:0 18px;font-size:15px;font-weight:700;
+}
+.section-strip .arrow{margin-right:9px;font-size:12px}
+
+/* Workspace & Sidebar */
+.workspace{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr;}
+.sidebar{background:#fafafa;border-right:1px solid #d5d5d5;overflow-y:auto;}
+.menu-title{background:#c96712;color:#fff;padding:12px 15px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;}
+.group-title{background:#e17c19;color:white;padding:10px 14px;font-weight:700;font-size:15px;border-bottom:1px solid rgba(0,0,0,.08);}
+.menu-item{
+  width:100%;border:0;background:#fff;text-align:left;padding:12px 16px 12px 27px;
+  color:#464a50;cursor:pointer;border-bottom:1px solid #ececec;font-size:14px;
+}
+.menu-item:before{content:"›"; color:#d97918; font-weight:bold; margin-right:10px}
+.menu-item:hover,.menu-item.active{background:#f4f5f7;color:var(--sonelgaz-blue);padding-left:31px;}
+
+.content{overflow:auto;background:#fff;}
+.actions{padding:20px;display:flex;gap:10px;}
+.btn{border:1px solid #d0d0d0;background:#f5f5f5;color:#555;padding:10px 22px;border-radius:4px;cursor:pointer;font-weight:600;}
+.btn.primary{background:var(--sonelgaz-orange);color:white;border-color:#cc6910;}
+.btn:hover{filter:brightness(.97)}
+.footer{height:38px;background:#c96712;color:white;display:flex;align-items:center;justify-content:center;font-size:12px;}
+
+/* Language Toggle */
+.language-box{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#f5f5f5;border-bottom:1px solid #dedede;}
+.language-label{font-size:13px;color:#555b61;font-weight:600;}
+.lang-toggle{display:flex;align-items:center;gap:2px;border:1px solid #cfd2d6;border-radius:18px;background:#fff;padding:3px;cursor:pointer;}
+.lang-option{min-width:32px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:14px;font-size:12px;font-weight:700;color:#777;}
+.lang-option.active{background:var(--sonelgaz-orange);color:#fff;}
+
+/* RTL Support */
+body[dir="rtl"] .sidebar{border-right:0;border-left:1px solid #d5d5d5}
+body[dir="rtl"] .menu-item{text-align:right;padding-left:16px;padding-right:27px}
+body[dir="rtl"] .menu-item:hover, body[dir="rtl"] .menu-item.active{padding-left:16px;padding-right:31px}
+body[dir="rtl"] .menu-item:before{margin-right:0;margin-left:10px}
+body[dir="rtl"] .titlebar .accent{margin-left:0;margin-right:9px}
+body[dir="rtl"] .titlebar .subtitle{margin-left:0;margin-right:auto}
+body[dir="rtl"] .language-box{direction:rtl}
+body[dir="rtl"] th, body[dir="rtl"] td { text-align: right; }
+
+/* Dashboard Home */
+.dashboard{padding:18px 20px 24px;background:#fff}
+.welcome{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#edf5f2,#f8faf9);border:1px solid #d8e7e2;border-left:5px solid var(--sonelgaz-orange);padding:20px 22px;margin-bottom:18px;}
+body[dir="rtl"] .welcome{border-left:1px solid #d8e7e2;border-right:5px solid var(--sonelgaz-orange);}
+.welcome-kicker{font-size:11px;font-weight:700;color:#d06b13;letter-spacing:1px;margin-bottom:6px}
+.welcome h2{margin:0;color:var(--sonelgaz-blue);font-size:23px}
+.welcome p{margin:6px 0 0;color:#687078;font-size:13px}
+.today{text-align:right;color:#72777d;font-size:12px}
+body[dir="rtl"] .today{text-align:left;}
+.today strong{display:block;color:var(--sonelgaz-blue);font-size:16px;margin-top:5px}
+
+.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:13px;}
+.dash-card{text-align:left;background:#fff;border:1px solid #d9dce0;border-top:4px solid var(--sonelgaz-orange);min-height:145px;padding:15px;cursor:pointer;transition:.15s;display:flex;flex-direction:column;}
+body[dir="rtl"] .dash-card{text-align:right;}
+.dash-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.08);border-top-color:var(--sonelgaz-blue)}
+.card-icon{width:35px;height:35px;border-radius:4px;background:#eef3f8;color:var(--sonelgaz-blue);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px;font-weight:bold;}
+.card-title{font-weight:700;color:#3e454c;font-size:14px}
+.card-desc{font-size:12px;color:#777d83;line-height:1.45;margin-top:6px}
+
+/* Generic Panels */
+.panel-section { padding: 18px 20px 24px; background: #fff; display:none; }
+.toolbar { display: flex; gap: 9px; flex-wrap: wrap; background: #f6f7f8; border: 1px solid #dfe1e4; padding: 12px; margin-bottom: 14px; align-items:center;}
+.add-form { display: grid; gap: 8px; background: #e3f2ed; border: 1px solid #d5e7e1; padding: 13px; margin-bottom: 14px; }
+table { width: 100%; border-collapse: collapse; min-width:800px; }
+.table-wrap { overflow-x:auto; border:1px solid #d8dadd; }
+th { background: #173f74; color: white; padding: 10px; font-size: 12px; text-align: left; white-space: nowrap; }
+td { border-bottom: 1px solid #e6e7e9; padding: 9px; font-size: 12px; color: #4b5056; vertical-align:middle; }
+tr:hover td { background:#f8fafb; }
+.empty-row { text-align:center !important; padding:30px !important; color:#888; }
+.badge { display:inline-block; padding:4px 8px; border-radius:3px; font-size:11px; font-weight:700; }
+.badge.high { background:#f7dfd1; color:#a34f13; }
+.badge.normal { background:#e7eef6; color:#315d87; }
+.action-btn { border:1px solid #d0d2d5; background:#fff; border-radius:3px; padding:5px 8px; cursor:pointer; color:#315d87; font-size:11px; }
+.action-btn:hover { background:#eef3f8; }
+
+input, select, textarea { border:1px solid #d4d7db; padding:8px 10px; outline:none; font-family:inherit; }
+input:focus, select:focus, textarea:focus { border-color:#4d83b8; box-shadow:0 0 0 2px rgba(77,131,184,.12); }
+
+/* --- NEW: Archive System (الأرشيف) --- */
+.archive-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:15px; margin-top:15px; }
+.archive-box {
+  background:#fff; border:1px solid #d1d5da; border-radius:6px; padding:15px; cursor:pointer;
+  transition:all 0.2s ease; position:relative; overflow:hidden;
+}
+.archive-box:hover { border-color:#173f74; box-shadow:0 5px 15px rgba(0,0,0,0.08); transform:translateY(-2px); }
+.archive-box::before { content:""; position:absolute; top:0; left:0; right:0; height:4px; background:#c96712; }
+.box-code { font-size:22px; font-weight:900; color:#173f74; margin-bottom:5px; display:flex; align-items:center; gap:8px;}
+.box-code span { background:#f0f4f8; padding:2px 6px; border-radius:4px; font-size:11px; color:#555; font-weight:normal; letter-spacing:1px;}
+.box-title { font-size:14px; font-weight:bold; color:#333; margin-bottom:8px; }
+.box-meta { font-size:12px; color:#777; display:flex; justify-content:space-between; }
+.box-meta b { color:#c96712; }
+.box-inside-header { display:flex; justify-content:space-between; align-items:center; background:#173f74; color:#fff; padding:15px; border-radius:4px; margin-bottom:15px; }
+.box-inside-header h3 { margin:0; font-size:18px; }
+.box-inside-header .btn { background:#fff; color:#173f74; border:none; padding:6px 15px; font-size:13px;}
+
+/* --- NEW: Advanced Smart Dashboard (اللوحة الذكية) --- */
+.smart-analytics-grid { display:grid; grid-template-columns:2fr 1fr; gap:20px; margin-top:15px; }
+.analytics-card { background:#fff; border:1px solid #e1e4e8; border-radius:6px; padding:20px; box-shadow:0 2px 4px rgba(0,0,0,0.02); }
+.analytics-title { font-size:16px; font-weight:bold; color:#173f74; margin-bottom:15px; display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid #f0f4f8; padding-bottom:10px; }
+.progress-group { margin-bottom:15px; }
+.progress-label { display:flex; justify-content:space-between; font-size:13px; color:#555; margin-bottom:5px; font-weight:bold;}
+.progress-bar { width:100%; height:10px; background:#e1e4e8; border-radius:5px; overflow:hidden; }
+.progress-fill { height:100%; transition:width 0.5s ease-in-out; }
+.fill-blue { background:#173f74; }
+.fill-orange { background:#e47c18; }
+.fill-green { background:#2ea44f; }
+.timeline { border-left:2px solid #e1e4e8; padding-left:15px; margin-left:10px; }
+body[dir="rtl"] .timeline { border-left:none; border-right:2px solid #e1e4e8; padding-left:0; padding-right:15px; margin-left:0; margin-right:10px; }
+.timeline-item { position:relative; padding-bottom:15px; }
+.timeline-item::before { content:""; position:absolute; left:-21px; top:2px; width:10px; height:10px; border-radius:50%; background:#173f74; border:2px solid #fff; }
+body[dir="rtl"] .timeline-item::before { left:auto; right:-21px; }
+.timeline-date { font-size:11px; color:#c96712; font-weight:bold; margin-bottom:3px; }
+.timeline-content { font-size:13px; color:#333; }
+.alert-box { background:#fff5e5; border-left:4px solid #e47c18; padding:12px; margin-bottom:10px; border-radius:0 4px 4px 0; }
+body[dir="rtl"] .alert-box { border-left:none; border-right:4px solid #e47c18; border-radius:4px 0 0 4px; }
+.alert-title { font-weight:bold; color:#9b5a1a; font-size:13px; margin-bottom:4px; }
+.alert-desc { font-size:12px; color:#555; }
+
+/* --- Independent Director Planner module --- */
+#plannerPanel{padding:0;background:#f5f7fa;min-height:100%;}
+.planner-shell{min-height:100%;color:#263445;background:#f5f7fa;}
+.planner-head{background:linear-gradient(110deg,#123b73,#28588f);color:#fff;padding:20px 22px;display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}
+.planner-head h2{margin:0 0 5px;font-size:22px}.planner-head p{margin:0;opacity:.82;font-size:12px}
+.planner-head-actions{display:flex;gap:8px;flex-wrap:wrap}.planner-btn{border:1px solid #d5dce5;background:#fff;color:#24476d;padding:9px 13px;border-radius:5px;cursor:pointer;font-weight:700;font-size:12px}.planner-btn.primary{background:#e47c18;border-color:#d16c0d;color:#fff}.planner-btn.dark{background:#173f74;color:#fff;border-color:#173f74}.planner-btn.danger{color:#a83232;border-color:#e4bcbc}.planner-btn:hover{filter:brightness(.97)}
+.planner-body{padding:17px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px}.planner-side{background:#fff;border:1px solid #e0e5eb;border-radius:7px;padding:12px;height:max-content;position:sticky;top:10px}.planner-side-title{font-size:12px;color:#8a929c;font-weight:800;padding:7px 9px}.planner-side button{display:block;width:100%;text-align:start;border:0;background:transparent;padding:10px;border-radius:5px;color:#425267;cursor:pointer;font-size:13px}.planner-side button.active,.planner-side button:hover{background:#edf3f9;color:#173f74;font-weight:700}.planner-main{min-width:0}.planner-stats{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:10px;margin-bottom:13px}.planner-stat{background:#fff;border:1px solid #e1e5ea;border-radius:7px;padding:13px}.planner-stat span{display:block;color:#7b8490;font-size:11px;margin-bottom:8px}.planner-stat strong{font-size:23px;color:#173f74}.planner-stat small{display:block;color:#9299a2;font-size:10px;margin-top:3px}.planner-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #e0e5eb;padding:10px;border-radius:7px;margin-bottom:12px}.planner-toolbar input,.planner-toolbar select{min-height:35px;border-radius:4px;background:#fff}.planner-card{background:#fff;border:1px solid #e0e5eb;border-radius:7px;padding:14px;margin-bottom:12px;min-width:0}.planner-card h3{font-size:15px;color:#173f74;margin:0 0 12px}.planner-view-switch{display:flex;gap:4px;margin-inline-start:auto}.planner-view-switch button{border:1px solid #d9dfe6;background:#fff;padding:7px 11px;border-radius:4px;cursor:pointer;font-size:11px}.planner-view-switch button.active{background:#173f74;color:#fff;border-color:#173f74}.planner-calendar{overflow:auto}.planner-calendar table{min-width:650px;table-layout:fixed}.planner-calendar th{background:#edf2f7;color:#425267;text-align:center;border:1px solid #e1e6ec}.planner-calendar td{height:68px;vertical-align:top;border:1px solid #e5e9ee;padding:5px;cursor:pointer}.planner-calendar td:hover{background:#f7fafd}.planner-daynum{font-size:11px;color:#8a929c;margin-bottom:4px}.planner-event{display:block;border-radius:3px;padding:4px 5px;margin:3px 0;font-size:10px;line-height:1.35;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-inline-start:3px solid #173f74;background:#eaf1f8;color:#23496f;cursor:pointer}.planner-event.meeting{background:#fff0df;border-color:#e47c18;color:#99500e}.planner-event.reception{background:#e5f4ec;border-color:#29945b;color:#206a45}.planner-event.visit{background:#eee9fa;border-color:#8062bd;color:#5b478c}.planner-event.task{background:#e6f0f2;border-color:#4a8992;color:#356a72}.planner-event.block{background:#fbe8e8;border-color:#bd5555;color:#923d3d}.planner-agenda-row{display:grid;grid-template-columns:95px minmax(0,1fr) auto;gap:10px;padding:10px 4px;border-bottom:1px solid #edf0f3;align-items:center}.planner-agenda-row:last-child{border:0}.planner-time{font-weight:800;color:#173f74;font-size:12px}.planner-agenda-title{font-weight:700;font-size:13px;color:#344255}.planner-muted{font-size:11px;color:#818a95;margin-top:3px}.planner-pill{display:inline-block;padding:4px 7px;border-radius:20px;background:#edf2f7;color:#496078;font-size:10px}.planner-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.planner-field{display:flex;flex-direction:column;gap:5px}.planner-field.full{grid-column:1/-1}.planner-field label{font-size:11px;color:#5e6977;font-weight:700}.planner-field input,.planner-field select,.planner-field textarea{width:100%;border:1px solid #d7dde4;border-radius:4px;padding:9px;background:#fff;min-width:0}.planner-field textarea{min-height:65px;resize:vertical}.planner-form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.planner-conflict{background:#fff2e6;border:1px solid #f0c99f;color:#8b4d13;border-radius:5px;padding:10px;font-size:12px;margin:10px 0}.planner-success{background:#e8f5ec;border:1px solid #b8dec5;color:#236a3d;border-radius:5px;padding:10px;font-size:12px;margin:10px 0}.planner-suggestions{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:9px}.planner-suggestion{border:1px solid #dce3ea;border-radius:5px;padding:9px;background:#fbfcfd}.planner-suggestion strong{display:block;color:#173f74;font-size:12px}.planner-suggestion span{display:block;color:#78828e;font-size:10px;margin:5px 0}.planner-mini-chart{display:flex;align-items:end;gap:7px;height:145px;padding:10px 5px 0;border-bottom:1px solid #dfe4e9}.planner-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:5px;min-width:0}.planner-bar{width:min(28px,80%);background:linear-gradient(#e99a42,#d97818);border-radius:4px 4px 0 0;min-height:2px}.planner-bar-col small{font-size:9px;color:#7c8792;white-space:nowrap}.planner-history-item{padding:10px;border-bottom:1px solid #edf0f3;font-size:12px}.planner-history-item:last-child{border:0}.planner-alert{padding:10px;border-inline-start:4px solid #e47c18;background:#fff8ed;margin:7px 0;border-radius:4px;font-size:12px}.planner-empty{text-align:center;color:#8b949e;padding:28px 10px;font-size:12px}.planner-modal{position:fixed;inset:0;background:rgba(17,31,48,.48);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}.planner-modal.open{display:flex}.planner-modal-box{width:min(850px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:8px;box-shadow:0 15px 50px #10243c44;padding:18px}.planner-modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.planner-modal-head h3{margin:0;color:#173f74}.planner-close{border:0;background:#edf1f5;border-radius:4px;padding:7px 10px;cursor:pointer}
+body[dir="rtl"] .planner-head,body[dir="rtl"] .planner-body{direction:rtl}body[dir="rtl"] .planner-calendar th,body[dir="rtl"] .planner-calendar td{text-align:right}
+@media(max-width:900px){.planner-body{grid-template-columns:1fr}.planner-side{position:static;display:flex;gap:5px;overflow:auto}.planner-side-title{display:none}.planner-side button{white-space:nowrap;width:auto}.planner-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.planner-body{padding:9px}.planner-head{padding:15px}.planner-form-grid{grid-template-columns:1fr}.planner-field.full{grid-column:auto}.planner-agenda-row{grid-template-columns:65px minmax(0,1fr)}.planner-agenda-row .planner-row-actions{grid-column:2}.planner-stat strong{font-size:20px}}
+
+
+/* ===== MAIL & CORRESPONDENCE MODULE ===== */
+.mail-shell{background:#f4f6f8;min-height:100%;color:#273747}
+.mail-head{background:linear-gradient(110deg,#123b73,#28588f);color:#fff;padding:20px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mail-head h2{margin:0 0 5px;font-size:22px}.mail-head p{margin:0;font-size:12px;opacity:.83}
+.mail-head-actions{display:flex;gap:8px;flex-wrap:wrap}
+.mail-btn{border:1px solid #d7dfe7;background:#fff;color:#23476d;padding:9px 12px;border-radius:5px;cursor:pointer;font-weight:700;font-size:12px}.mail-btn.primary{background:#176b52;color:#fff;border-color:#176b52}.mail-btn.blue{background:#245b91;color:#fff;border-color:#245b91}.mail-btn:hover{filter:brightness(.97)}
+.mail-body{padding:17px;max-width:1500px;margin:auto}
+.mail-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:13px}
+.mail-stat{background:#fff;border:1px solid #e0e5eb;border-radius:7px;padding:13px;border-top:3px solid #245b91}.mail-stat:nth-child(2){border-top-color:#176b52}.mail-stat:nth-child(3){border-top-color:#d98527}.mail-stat:nth-child(4){border-top-color:#bd5555}.mail-stat span{display:block;color:#7b8490;font-size:11px;margin-bottom:8px}.mail-stat strong{font-size:25px;color:#173f74}.mail-stat small{display:block;color:#9299a2;font-size:10px;margin-top:3px}
+.mail-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #e0e5eb;padding:10px;border-radius:7px;margin-bottom:12px}.mail-toolbar input,.mail-toolbar select{min-height:36px;border:1px solid #d7dde4;border-radius:4px;padding:7px 9px;background:#fff}.mail-search{flex:1;min-width:220px}
+.mail-tabs{display:flex;gap:4px;overflow:auto;background:#e9edf2;padding:5px;border-radius:6px;margin-bottom:12px}.mail-tabs button{border:0;background:transparent;padding:10px 13px;border-radius:4px;white-space:nowrap;cursor:pointer;color:#536273;font-size:12px;font-weight:700}.mail-tabs button.active{background:#fff;color:#173f74;box-shadow:0 1px 4px #10243c18}
+.mail-view{display:none}.mail-view.active{display:block}.mail-card{background:#fff;border:1px solid #e0e5eb;border-radius:7px;padding:14px;margin-bottom:12px;min-width:0}.mail-card h3{margin:0 0 12px;color:#173f74;font-size:15px}.mail-table-wrap{overflow:auto;background:#fff;border:1px solid #e0e5eb;border-radius:7px}.mail-table{width:100%;border-collapse:collapse;min-width:760px;font-size:12px}.mail-table th{background:#edf2f7;color:#425267;text-align:start;padding:11px 9px;white-space:nowrap}.mail-table td{padding:10px 9px;border-top:1px solid #edf0f3;color:#45515e}.mail-table tr:hover td{background:#fafbfd}.mail-ref{font-weight:800;color:#173f74}.mail-status{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}.mail-status.new{background:#e8eef8;color:#315a8a}.mail-status.progress{background:#fff0dc;color:#9b5a13}.mail-status.done{background:#e4f3e9;color:#247346}.mail-status.late{background:#fbe8e8;color:#a53c3c}.mail-status.archived{background:#eceef0;color:#68717b}.mail-empty{text-align:center;color:#8b949e;padding:28px 10px;font-size:12px}
+.mail-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mail-field{display:flex;flex-direction:column;gap:5px;min-width:0}.mail-field.full{grid-column:1/-1}.mail-field label{font-size:11px;color:#5e6977;font-weight:700}.mail-field input,.mail-field select,.mail-field textarea{width:100%;border:1px solid #d7dde4;border-radius:4px;padding:9px;background:#fff;min-width:0}.mail-field textarea{min-height:75px;resize:vertical}.mail-form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.mail-modal{position:fixed;inset:0;background:rgba(17,31,48,.5);z-index:10000;display:none;align-items:center;justify-content:center;padding:14px}.mail-modal.open{display:flex}.mail-modal-box{width:min(900px,100%);max-height:94vh;overflow:auto;background:#f7f9fb;border-radius:8px;box-shadow:0 15px 50px #10243c44}.mail-modal-head{position:sticky;top:0;background:#fff;border-bottom:1px solid #e1e6ec;padding:14px 17px;display:flex;justify-content:space-between;align-items:center;z-index:2}.mail-modal-head h3{margin:0;color:#173f74;font-size:16px}.mail-modal-content{padding:16px}.mail-close{border:0;background:#edf1f5;border-radius:4px;padding:7px 10px;cursor:pointer}
+.mail-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.mail-detail-item{background:#f7f9fb;border:1px solid #e5e9ee;border-radius:5px;padding:9px}.mail-detail-item small{display:block;color:#7c8792;font-size:10px;margin-bottom:4px}.mail-detail-item strong{font-size:12px;color:#344255;overflow-wrap:anywhere}.mail-timeline{border-inline-start:2px solid #dce4ec;margin:12px 8px;padding-inline-start:14px}.mail-event{position:relative;padding:0 0 13px;font-size:12px}.mail-event:before{content:'';position:absolute;inset-inline-start:-20px;top:3px;width:9px;height:9px;background:#e47c18;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d7dfe7}.mail-event small{display:block;color:#89929d;margin-top:3px}.mail-note{background:#eef4fa;border-inline-start:3px solid #245b91;padding:10px;border-radius:4px;font-size:11px;color:#526273;margin:10px 0}.mail-org-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mail-org-list{border:1px solid #e1e6ec;border-radius:6px;padding:10px;background:#fff}.mail-org-list h4{margin:0 0 8px;color:#173f74;font-size:12px}.mail-org-list textarea{width:100%;min-height:110px;border:1px solid #d7dde4;border-radius:4px;padding:8px;font-size:12px}.mail-small{font-size:10px;color:#87919c}.mail-attachment{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;margin-top:6px}
+@media(max-width:900px){.mail-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mail-body{padding:10px}}
+@media(max-width:560px){.mail-form-grid,.mail-detail-grid,.mail-org-grid{grid-template-columns:1fr}.mail-field.full{grid-column:auto}.mail-head{padding:15px}.mail-stats strong{font-size:21px}.mail-tabs button{padding:9px 10px}}
+body[dir="rtl"] .mail-shell,body[dir="rtl"] .mail-modal-box{direction:rtl}
+@media print{body.mail-printing *{visibility:hidden!important}body.mail-printing #mailPrintArea,body.mail-printing #mailPrintArea *{visibility:visible!important}body.mail-printing #mailPrintArea{position:absolute;inset:0;width:100%;background:#fff;padding:20px}}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand-mini"><div class="logo-mark"></div></div>
+    <nav class="mainnav">
+      <button class="active" data-view="home" data-fr="Accueil" data-ar="الرئيسية">Accueil</button>
+      <button data-view="journal" data-fr="Journal" data-ar="السجل">Journal</button>
+      <button data-view="tasks" data-fr="Tâches" data-ar="المهام">Tâches</button>
+      <button data-view="visitors" data-fr="Visiteurs" data-ar="الزوار">Visiteurs</button>
+      <button data-view="archive" data-fr="Archives" data-ar="الأرشيف">Archives</button>
+      <button data-view="smart" data-fr="Tableau Intelligent" data-ar="لوحة ذكية">Tableau Intelligent</button>
+      <button data-view="planner" data-fr="Programme du Directeur" data-ar="برنامج المدير">Programme du Directeur</button>
+      <button data-view="mail" data-fr="Courrier & Correspondance" data-ar="البريد والمراسلات">Courrier & Correspondance</button>
+      <button data-view="assistant" data-fr="Assistant IA" data-ar="المساعد الذكي">Assistant IA</button>
+    </nav>
+  </div>
+
+  <div class="titlebar">
+    <div class="title"><span data-fr="Amanet de Direction" data-ar="أمانة المديرية">Amanet de Direction</span> <span class="accent">EL HARROUCH</span></div>
+    <div class="subtitle" data-fr="Système Intégré de Gestion" data-ar="منظومة التسيير المتكاملة">Système Intégré de Gestion</div>
+    <div class="global-backup-actions">
+      <button type="button" onclick="exportFullBackup()" data-fr="Sauvegarde complète" data-ar="نسخة احتياطية شاملة">Sauvegarde complète</button>
+      <button type="button" onclick="document.getElementById('fullBackupInput').click()" data-fr="Restaurer" data-ar="استعادة نسخة">Restaurer</button>
+      <input id="fullBackupInput" type="file" accept="application/json,.json" hidden onchange="importFullBackup(event)">
+    </div>
+  </div>
+
+  <div class="section-strip"><span class="arrow">▶</span><span id="sectionTitle">Tableau de bord</span></div>
+
+  <!-- WORKSPACE -->
+  <div class="workspace">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="menu-title" data-fr="Menu Principal" data-ar="القائمة الرئيسية">Menu Principal</div>
+      <div class="language-box">
+        <span class="language-label" data-fr="Langue" data-ar="لغة النظام">Langue</span>
+        <button id="langToggle" class="lang-toggle" type="button">
+          <span id="langFr" class="lang-option active">FR</span>
+          <span id="langAr" class="lang-option">ع</span>
+        </button>
+      </div>
+
+      <!-- Menus (Dynamic) -->
+      <div id="menu-home" class="submenu-group">
+        <div class="group-title" data-fr="Administration" data-ar="الإدارة العامة">Administration</div>
+        <button class="menu-item active" data-section="home" data-fr="Vue d'ensemble" data-ar="نظرة عامة">Vue d'ensemble</button>
+        <button class="menu-item" onclick="globalSearch()" data-fr="Recherche globale" data-ar="البحث الشامل">Recherche globale</button>
+        <button class="menu-item" onclick="quickAdd()" data-fr="Ajout rapide" data-ar="إضافة سريعة">Ajout rapide</button>
+      </div>
+
+      <div id="menu-journal" class="submenu-group" style="display:none;">
+        <div class="group-title" data-fr="Journal" data-ar="السجل">Journal</div>
+        <button class="menu-item active" data-section="journal" data-fr="Activités du jour" data-ar="نشاطات اليوم">Activités du jour</button>
+      </div>
+
+      <div id="menu-tasks" class="submenu-group" style="display:none;">
+        <div class="group-title" data-fr="Tâches" data-ar="المهام">Tâches</div>
+        <button class="menu-item active" data-section="tasks" onclick="setTaskFilter('all')" data-fr="Toutes les tâches" data-ar="كل المهام">Toutes les tâches</button>
+        <button class="menu-item" onclick="setTaskFilter('ongoing')" data-fr="En cours" data-ar="المهام الجارية">En cours</button>
+        <button class="menu-item" onclick="setTaskFilter('urgent')" data-fr="Urgentes / En retard" data-ar="العاجلة والمتأخرة">Urgentes / En retard</button>
+        <button class="menu-item" onclick="setTaskFilter('done')" data-fr="Terminées" data-ar="المهام المنجزة">Terminées</button>
+      </div>
+
+      <div id="menu-visitors" class="submenu-group" style="display:none;">
+        <div class="group-title" data-fr="Visiteurs" data-ar="الزوار">Visiteurs</div>
+        <button class="menu-item active" data-section="visitors" onclick="setVisitorFilter('present')" data-fr="Présents" data-ar="المتواجدون حالياً">Présents</button>
+        <button class="menu-item" onclick="setVisitorFilter('history')" data-fr="Historique" data-ar="سجل الزيارات السابقة">Historique</button>
+        <button class="menu-item" onclick="printVisitorRegister()" data-fr="Imprimer le registre" data-ar="طباعة سجل الاستقبال اليومي">Imprimer le registre</button>
+      </div>
+
+      <div id="menu-archive" class="submenu-group" style="display:none;">
+        <div class="group-title" data-fr="Système d'Archivage" data-ar="نظام الأرشفة">Système d'Archivage</div>
+        <button class="menu-item active" data-section="archive" data-fr="Boîtes d'archives" data-ar="علب الأرشيف">Boîtes d'archives</button>
+        <button class="menu-item" onclick="createNewBox()" data-fr="Créer une boîte (Code)" data-ar="إنشاء علبة أرشيف (برمز)">Créer une boîte (Code)</button>
+        <button class="menu-item" onclick="printArchiveLabel()" data-fr="Imprimer étiquette" data-ar="طباعة ملصق علبة الأرشيف">Imprimer étiquette</button>
+        <button class="menu-item" onclick="showArchiveInventory()" data-fr="Inventaire" data-ar="جرد الأرشيف">Inventaire</button>
+      </div>
+
+      <div id="menu-smart" class="submenu-group" style="display:none;">
+        <div class="group-title" data-fr="Analyse Avancée" data-ar="التحليل المتقدم">Analyse Avancée</div>
+        <button class="menu-item active" data-section="smart" data-fr="Indicateurs & Alertes" data-ar="المؤشرات والتنبيهات">Indicateurs & Alertes</button>
+        <button class="menu-item" onclick="window.print()" data-fr="Imprimer le rapport" data-ar="طباعة التقرير">Imprimer le rapport</button>
+      </div>
+
+      <div id="menu-mail" class="submenu-group" style="display:none;">
+        <div class="group-title" data-fr="Courrier & Correspondance" data-ar="البريد والمراسلات الإدارية">Courrier & Correspondance</div>
+        <button class="menu-item active" onclick="mailSetTab('dashboard')" data-fr="Tableau de bord" data-ar="لوحة البريد">Tableau de bord</button>
+        <button class="menu-item" onclick="mailOpenForm('incoming')" data-fr="Nouveau courrier arrivé" data-ar="تسجيل بريد وارد">Nouveau courrier arrivé</button>
+        <button class="menu-item" onclick="mailOpenForm('outgoing')" data-fr="Nouveau courrier départ" data-ar="تسجيل بريد صادر">Nouveau courrier départ</button>
+        <button class="menu-item" onclick="mailSetTab('tracking')" data-fr="Suivi & Traitement" data-ar="المتابعة والمعالجة">Suivi & Traitement</button>
+        <button class="menu-item" onclick="mailSetTab('archive')" data-fr="Archives & Statistiques" data-ar="الأرشيف والإحصائيات">Archives & Statistiques</button>
+        <button class="menu-item" onclick="mailSetTab('settings')" data-fr="Organisation & Paramètres" data-ar="التنظيم والإعدادات">Organisation & Paramètres</button>
+      </div>
+
+      <div id="menu-planner" class="submenu-group" style="display:none;">
+        <div class="group-title" data-fr="Programme du Directeur" data-ar="برنامج أعمال المدير">Programme du Directeur</div>
+        <button class="menu-item active" data-section="planner" data-fr="Vue générale" data-ar="النظرة العامة">Vue générale</button>
+        <button class="menu-item" onclick="plannerOpenForm()" data-fr="Nouvelle activité" data-ar="إضافة نشاط جديد">Nouvelle activité</button>
+        <button class="menu-item" onclick="plannerSetView('week')" data-fr="Calendrier hebdomadaire" data-ar="التقويم الأسبوعي">Calendrier hebdomadaire</button>
+        <button class="menu-item" onclick="plannerShowHistory()" data-fr="Historique & Archives" data-ar="السجل والأرشيف">Historique & Archives</button>
+      </div>
+
+      <div id="menu-assistant" class="submenu-group" style="display:none;">
+        <div class="group-title" data-fr="Assistant administratif" data-ar="المساعد الإداري">Assistant administratif</div>
+        <button class="menu-item active" data-section="assistant" data-fr="Assistant IA" data-ar="المساعد الذكي">Assistant IA</button>
+        <div class="planner-muted" style="padding:8px 12px" data-fr="Aide à la rédaction, aux rapports et à l’organisation." data-ar="مساعدة في الصياغة والتقارير والتنظيم.">Aide à la rédaction, aux rapports et à l’organisation.</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="content">
+
+      <!-- HOME DASHBOARD -->
+      <section class="panel-section" id="homePanel" style="display:block;">
+        <div class="welcome">
+          <div>
+            <div class="welcome-kicker" data-fr="ESPACE AMANET DE DIRECTION" data-ar="فضاء أمانة المديرية">ESPACE AMANET DE DIRECTION</div>
+            <h2 data-fr="Tableau de bord" data-ar="لوحة القيادة">Tableau de bord</h2>
+            <p data-fr="Bienvenue dans le système intégré de gestion." data-ar="مرحباً بك في منظومة التسيير المتكاملة.">Bienvenue dans le système intégré de gestion.</p>
+          </div>
+          <div class="today">
+            <span data-fr="Aujourd'hui" data-ar="اليوم">Aujourd'hui</span>
+            <strong id="todayDate"></strong>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <button class="dash-card" data-section="archive">
+            <span class="card-icon" style="color:#c96712; background:#fceddf;">🗃️</span>
+            <span class="card-title" data-fr="Archives (Code-Barre)" data-ar="الأرشيف (نظام الرموز)">Archives (Code-Barre)</span>
+            <span class="card-desc" data-fr="Gérer les boîtes d'archives physiques et numériques avec codes uniques." data-ar="إدارة علب الأرشيف وتخزين الملفات برموز فريدة للبحث السريع.">Gérer les boîtes d'archives physiques et numériques avec codes uniques.</span>
+          </button>
+          <button class="dash-card" data-section="smart">
+            <span class="card-icon" style="color:#2ea44f; background:#e6f6eb;">📊</span>
+            <span class="card-title" data-fr="Tableau Intelligent" data-ar="اللوحة الذكية التحليلية">Tableau Intelligent</span>
+            <span class="card-desc" data-fr="Analyses, progression et alertes des tâches à venir." data-ar="تحليل البيانات، نسبة الإنجاز، والتنبيه التلقائي بالأعمال القادمة.">Analyses, progression et alertes des tâches à venir.</span>
+          </button>
+          <button class="dash-card" data-section="journal">
+            <span class="card-icon">▤</span>
+            <span class="card-title" data-fr="Journal quotidien" data-ar="السجل اليومي">Journal quotidien</span>
+            <span class="card-desc" data-fr="Enregistrer les activités." data-ar="تسجيل نشاطات وأحداث اليوم.">Enregistrer les activités.</span>
+          </button>
+          <button class="dash-card" data-section="tasks">
+            <span class="card-icon">✓</span>
+            <span class="card-title" data-fr="Tâches & échéances" data-ar="المهام والمواعيد">Tâches & échéances</span>
+            <span class="card-desc" data-fr="Suivi des travaux." data-ar="متابعة الأعمال وإنجازها.">Suivi des travaux.</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ARCHIVE SYSTEM PANEL (NEW) -->
+      <section class="panel-section" id="archivePanel">
+        <!-- View 1: Boxes Grid -->
+        <div id="archiveBoxesView">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h3 style="margin:0; color:#173f74;" data-fr="Boîtes d'archives" data-ar="قبو الأرشيف (العلب)">Boîtes d'archives</h3>
+            <button class="btn primary" onclick="createNewBox()" data-fr="+ Nouvelle Boîte" data-ar="+ إنشاء علبة جديدة">+ Nouvelle Boîte</button>
+          </div>
+          
+          <div class="toolbar">
+            <input type="text" id="searchArchiveInput" oninput="renderArchiveBoxes()" placeholder="Chercher code (ex: 4592) ou nom..." data-placeholder-fr="Chercher code (ex: 4592) ou nom..." data-placeholder-ar="ابحث بالرمز (مثال: 4592) أو اسم العلبة..." style="width:100%; max-width:400px; padding:10px; font-weight:bold;">
+          </div>
+
+          <div class="archive-grid" id="archiveGridContainer">
+            <!-- Boxes rendered via JS -->
+          </div>
+        </div>
+
+        <!-- View 2: Inside a Box -->
+        <div id="archiveInsideView" style="display:none;">
+          <div class="box-inside-header">
+            <div>
+              <h3 id="currentBoxCodeDisplay">#0000</h3>
+              <div id="currentBoxNameDisplay" style="font-size:13px; opacity:0.8; margin-top:5px;">Nom de la boîte</div>
+            </div>
+            <button class="btn" onclick="closeBoxView()" data-fr="← Retour aux boîtes" data-ar="← العودة للعلب">← Retour aux boîtes</button>
+          </div>
+
+          <div class="add-form" style="grid-template-columns: 2fr 1fr 2fr auto;">
+            <input type="text" id="fName" placeholder="Nom du fichier (ex: Décision 45)" data-placeholder-fr="Nom du fichier (ex: Décision 45)" data-placeholder-ar="اسم الملف (مثال: القرار 45)">
+            <input type="text" id="fRef" placeholder="Référence / N°" data-placeholder-fr="Référence / N°" data-placeholder-ar="المرجع / الرقم">
+            <input type="text" id="fDesc" placeholder="Description / Type" data-placeholder-fr="Description / Type" data-placeholder-ar="الوصف / النوع">
+            <button class="btn primary" onclick="addFileToBox()" data-fr="+ Ajouter Fichier" data-ar="+ إضافة ملف">+ Ajouter Fichier</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-fr="Nom du fichier" data-ar="اسم الملف">Nom du fichier</th>
+                  <th data-fr="Référence" data-ar="المرجع / الرقم">Référence</th>
+                  <th data-fr="Description" data-ar="الوصف">Description</th>
+                  <th data-fr="Date d'ajout" data-ar="تاريخ الإضافة">Date d'ajout</th>
+                  <th data-fr="Action" data-ar="إجراء">Action</th>
+                </tr>
+              </thead>
+              <tbody id="boxFilesBody">
+                <!-- Files rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADVANCED SMART DASHBOARD (NEW) -->
+      <section class="panel-section" id="smartPanel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+          <h3 style="margin:0; color:#173f74;" data-fr="Tableau Intelligent & Analytique" data-ar="اللوحة الذكية والتحليل المتقدم">Tableau Intelligent & Analytique</h3>
+          <button class="btn" onclick="renderSmartDashboard()" data-fr="Actualiser" data-ar="تحديث البيانات">Actualiser</button>
+        </div>
+
+        <div class="smart-analytics-grid">
+          <!-- Left Col -->
+          <div>
+            <div class="analytics-card" style="margin-bottom:20px;">
+              <div class="analytics-title">
+                <span data-fr="Progression Globale" data-ar="نسب الإنجاز العامة">Progression Globale</span>
+                <span>📈</span>
+              </div>
+              
+              <div class="progress-group">
+                <div class="progress-label">
+                  <span data-fr="Tâches accomplies" data-ar="المهام المنجزة">Tâches accomplies</span>
+                  <span id="statTaskPerc">0%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill fill-blue" id="barTask" style="width:0%"></div></div>
+              </div>
+
+              <div class="progress-group">
+                <div class="progress-label">
+                  <span data-fr="Occupation d'archives" data-ar="حجم الأرشيف المسجل">Occupation d'archives</span>
+                  <span id="statArchiveCount">0</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill fill-orange" id="barArchive" style="width:0%"></div></div>
+              </div>
+            </div>
+
+            <div class="analytics-card">
+              <div class="analytics-title">
+                <span data-fr="Alertes & Tâches à venir" data-ar="تنبيهات الأعمال القادمة والمجدولة">Alertes & Tâches à venir</span>
+                <span style="color:#e47c18;">🔔</span>
+              </div>
+              <div id="smartAlertsContainer">
+                <!-- Alerts rendered via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Col -->
+          <div>
+            <div class="analytics-card">
+              <div class="analytics-title">
+                <span data-fr="Activité Récente (Journal)" data-ar="آخر الأنشطة المسجلة">Activité Récente</span>
+                <span>⏱️</span>
+              </div>
+              <div class="timeline" id="smartTimelineContainer">
+                <!-- Timeline rendered via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- JOURNAL PANEL -->
+      <section class="panel-section" id="journalPanel">
+        <div class="add-form" style="grid-template-columns: 1fr 2fr 1fr auto;">
+          <select id="jType"><option value="Réunion" data-fr="Réunion" data-ar="اجتماع">Réunion</option><option value="Visite" data-fr="Visite" data-ar="زيارة">Visite</option><option value="Courrier" data-fr="Courrier" data-ar="مراسلة">Courrier</option></select>
+          <input id="jSubject" placeholder="Objet / Activité" data-placeholder-fr="Objet / Activité" data-placeholder-ar="الموضوع / النشاط">
+          <input type="date" id="jDate">
+          <button class="btn primary" onclick="addJournal()" data-fr="+ Enregistrer" data-ar="+ تسجيل">+ Enregistrer</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th data-fr="Date" data-ar="التاريخ">Date</th><th data-fr="Type" data-ar="النوع">Type</th><th data-fr="Activité / Objet" data-ar="النشاط / الموضوع">Activité / Objet</th></tr></thead>
+            <tbody id="journalBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TASKS PANEL -->
+      <section class="panel-section" id="tasksPanel">
+        <div class="add-form" style="grid-template-columns: 2fr 1fr 1fr 1fr auto;">
+          <input id="taskTitle" placeholder="Intitulé de la tâche (ex: Préparer le rapport)" data-placeholder-fr="Intitulé de la tâche (ex: Préparer le rapport)" data-placeholder-ar="عنوان المهمة (مثال: إعداد التقرير)">
+          <input id="taskResp" placeholder="Responsable" data-placeholder-fr="Responsable" data-placeholder-ar="المسؤول عن التنفيذ">
+          <input type="date" id="taskDate">
+          <select id="taskStatus"><option value="En cours" data-fr="En cours" data-ar="قيد التنفيذ">En cours</option><option value="Terminée" data-fr="Terminée" data-ar="منجزة">Terminée</option></select>
+          <button class="btn primary" onclick="addTask()" data-fr="+ Ajouter" data-ar="+ إضافة">+ Ajouter</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th data-fr="Tâche" data-ar="المهمة">Tâche</th><th data-fr="Responsable" data-ar="المسؤول">Responsable</th><th data-fr="Date limite" data-ar="الأجل">Date limite</th><th data-fr="État" data-ar="الحالة">État</th><th data-fr="Action" data-ar="إجراء">Action</th></tr></thead>
+            <tbody id="taskBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VISITORS PANEL -->
+      <section class="panel-section" id="visitorsPanel">
+        <div class="add-form" style="grid-template-columns: 1.5fr 1.5fr 1fr 1fr auto;">
+          <input id="vName" placeholder="Nom du visiteur" data-placeholder-fr="Nom du visiteur" data-placeholder-ar="اسم الزائر">
+          <input id="vReason" placeholder="Motif de la visite" data-placeholder-fr="Motif de la visite" data-placeholder-ar="سبب الزيارة">
+          <input type="time" id="vTime">
+          <select id="vStatus"><option value="Présent" data-fr="Présent" data-ar="متواجد">Présent</option><option value="Sorti" data-fr="Sorti" data-ar="غادر">Sorti</option></select>
+          <button class="btn primary" onclick="addVisitor()" data-fr="+ Enregistrer" data-ar="+ تسجيل">+ Enregistrer</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th data-fr="Visiteur" data-ar="الزائر">Visiteur</th><th data-fr="Motif" data-ar="سبب الزيارة">Motif</th><th data-fr="Heure d'entrée" data-ar="وقت الدخول">Heure d'entrée</th><th data-fr="État" data-ar="الحالة">État</th></tr></thead>
+            <tbody id="visitorBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- INDEPENDENT DIRECTOR PROGRAMME MODULE -->
+      <section class="panel-section" id="plannerPanel">
+        <div class="planner-shell">
+          <header class="planner-head">
+            <div><h2 id="plannerHeading">برنامج أعمال المدير</h2><p id="plannerSubheading">التخطيط والجدولة والمتابعة والتحليل في مساحة مستقلة</p></div>
+            <div class="planner-head-actions">
+              <button class="planner-btn" onclick="plannerExport()" id="plannerExportBtn">تصدير نسخة احتياطية</button>
+              <button class="planner-btn" onclick="document.getElementById('plannerImportFile').click()" id="plannerImportBtn">استعادة نسخة</button>
+              <input id="plannerImportFile" type="file" accept="application/json,.json" hidden onchange="plannerImport(event)">
+              <button class="planner-btn primary" onclick="plannerOpenForm()" id="plannerAddBtn">+ نشاط جديد</button>
+            </div>
+          </header>
+          <div class="planner-body">
+            <aside class="planner-side">
+              <div class="planner-side-title" id="plannerNavTitle">إدارة البرنامج</div>
+              <button class="active" data-pview="overview" onclick="plannerNavigate('overview',this)" id="plannerNavOverview">النظرة العامة</button>
+              <button data-pview="calendar" onclick="plannerNavigate('calendar',this)" id="plannerNavCalendar">التقويم والجدول</button>
+              <button data-pview="activities" onclick="plannerNavigate('activities',this)" id="plannerNavActivities">كل الأنشطة</button>
+              <button data-pview="insights" onclick="plannerNavigate('insights',this)" id="plannerNavInsights">التحليل والإحصائيات</button>
+              <button data-pview="history" onclick="plannerNavigate('history',this)" id="plannerNavHistory">السجل والأرشيف</button>
+              <button data-pview="settings" onclick="plannerNavigate('settings',this)" id="plannerNavSettings">إعدادات الدوام</button>
+            </aside>
+            <main class="planner-main">
+              <div class="planner-stats" id="plannerStats"></div>
+              <div id="plannerAlerts"></div>
+              <div class="planner-toolbar" id="plannerToolbar">
+                <button class="planner-btn" onclick="plannerShiftDate(-1)" id="plannerPrev">‹</button>
+                <input type="date" id="plannerFocusDate" onchange="plannerRender()">
+                <button class="planner-btn" onclick="plannerShiftDate(1)" id="plannerNext">›</button>
+                <div class="planner-view-switch"><button class="active" data-pmode="day" onclick="plannerSetView('day')" id="plannerDayBtn">يومي</button><button data-pmode="week" onclick="plannerSetView('week')" id="plannerWeekBtn">أسبوعي</button><button data-pmode="month" onclick="plannerSetView('month')" id="plannerMonthBtn">شهري</button></div>
+              </div>
+              <div id="plannerContent"></div>
+            </main>
+          </div>
+        </div>
+        <div class="planner-modal" id="plannerModal" onclick="if(event.target===this)plannerCloseForm()">
+          <div class="planner-modal-box"><div class="planner-modal-head"><h3 id="plannerFormTitle">إضافة نشاط إلى برنامج المدير</h3><button class="planner-close" onclick="plannerCloseForm()">✕</button></div><div id="plannerFormBody"></div></div>
+        </div>
+      </section>
+
+      <!-- GENERAL ADMINISTRATIVE AI ASSISTANT -->
+      <section class="panel-section" id="assistantPanel" style="padding:0;background:#f4f6f8;">
+        <div class="mail-shell">
+          <header class="mail-head">
+            <div><h2 data-fr="Assistant administratif intelligent" data-ar="المساعد الإداري الذكي">Assistant administratif intelligent</h2>
+              <p data-fr="Rédaction, rapports, procès-verbaux, synthèses et organisation du travail." data-ar="صياغة المراسلات والتقارير والمحاضر والتلخيص وتنظيم العمل الإداري.">Rédaction, rapports, procès-verbaux, synthèses et organisation du travail.</p></div>
+            <div class="mail-head-actions"><button class="mail-btn" onclick="showSection('home')" data-fr="← Accueil" data-ar="← الرئيسية">← Accueil</button></div>
+          </header>
+          <div class="mail-body">
+            <div class="planner-card">
+              <div id="assistantAiStatus" class="planner-muted" role="status" aria-live="polite" style="margin-bottom:12px">Vérification de la connexion IA…</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+                <button class="mail-btn" onclick="assistantQuick('Rédige une correspondance administrative officielle, claire et professionnelle à partir des informations suivantes :')" data-fr="Rédiger une correspondance" data-ar="صياغة مراسلة إدارية">Rédiger une correspondance</button>
+                <button class="mail-btn" onclick="assistantQuick('Prépare un rapport administratif structuré à partir des informations suivantes :')" data-fr="Préparer un rapport" data-ar="إعداد تقرير إداري">Préparer un rapport</button>
+                <button class="mail-btn" onclick="assistantQuick('Rédige un procès-verbal de réunion avec objet, participants, points examinés, décisions et actions :')" data-fr="Procès-verbal" data-ar="تحرير محضر اجتماع">Procès-verbal</button>
+                <button class="mail-btn" onclick="assistantQuick('Analyse ces informations et propose des priorités et un plan d’action :')" data-fr="Analyser et organiser" data-ar="تحليل وتنظيم الأولويات">Analyser et organiser</button>
+              </div>
+              <div id="assistantChat" aria-live="polite" style="min-height:260px;max-height:48vh;overflow:auto;background:#fff;border:1px solid #dce3eb;border-radius:12px;padding:14px;margin-bottom:12px">
+                <div style="background:#eef4fb;border-radius:10px;padding:12px;white-space:pre-wrap" data-fr="Bonjour. Je peux vous aider à rédiger des courriers, préparer des rapports et procès-verbaux, résumer des textes et organiser les priorités. Saisissez votre demande ci-dessous." data-ar="مرحباً، يمكنني مساعدتك في صياغة المراسلات وإعداد التقارير ومحاضر الاجتماعات وتلخيص النصوص وتنظيم الأولويات. اكتب طلبك أدناه.">Bonjour. Je peux vous aider à rédiger des courriers, préparer des rapports et procès-verbaux, résumer des textes et organiser les priorités. Saisissez votre demande ci-dessous.</div>
+              </div>
+              <label for="assistantInput" style="display:block;font-weight:600;margin:8px 0" data-fr="Votre demande" data-ar="اكتب طلبك">Votre demande</label>
+              <textarea id="assistantInput" rows="4" style="width:100%;box-sizing:border-box;resize:vertical" placeholder="Décrivez votre demande ou collez le texte à traiter…" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();assistantSend();}"></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px">
+                <small class="planner-muted" data-fr="Ctrl + Entrée pour envoyer. Les échanges ne sont pas enregistrés dans le programme." data-ar="Ctrl + Enter للإرسال. المحادثة لا تُحفظ ضمن بيانات البرنامج.">Ctrl + Entrée pour envoyer. Les échanges ne sont pas enregistrés dans le programme.</small>
+                <button class="mail-btn primary" id="assistantSendBtn" onclick="assistantSend()" data-fr="Envoyer à l’assistant" data-ar="إرسال إلى المساعد">Envoyer à l’assistant</button>
+              </div>
+              <p class="planner-muted" style="margin-top:12px" data-fr="Confidentialité : les textes envoyés sont transmis à OpenAI pour générer une réponse. Évitez les données personnelles sensibles et les informations confidentielles de l’entreprise." data-ar="الخصوصية: النصوص المرسلة تُنقل إلى OpenAI لإنشاء الإجابة. تجنب إرسال البيانات الشخصية الحساسة والمعلومات السرية للمؤسسة.">Confidentialité : les textes envoyés sont transmis à OpenAI pour générer une réponse. Évitez les données personnelles sensibles et les informations confidentielles de l’entreprise.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INDEPENDENT MAIL & CORRESPONDENCE MODULE -->
+      <section class="panel-section" id="mailPanel" style="padding:0;background:#f4f6f8;">
+        <div class="mail-shell">
+          <header class="mail-head"><div><h2 data-fr="Courrier & Correspondance administrative" data-ar="البريد والمراسلات الإدارية">Courrier & Correspondance administrative</h2><p data-fr="Direction de Distribution de Skikda · Espace indépendant de gestion du courrier" data-ar="مديرية التوزيع سكيكدة · فضاء مستقل لتسيير البريد والمراسلات">Direction de Distribution de Skikda · Espace indépendant de gestion du courrier</p></div><div class="mail-head-actions"><button class="mail-btn" onclick="showSection('home')" data-fr="← Accueil" data-ar="العودة للرئيسية">← Accueil</button><button class="mail-btn primary" onclick="mailOpenForm('incoming')" data-fr="＋ Courrier arrivé" data-ar="＋ بريد وارد">＋ Courrier arrivé</button><button class="mail-btn blue" onclick="mailOpenForm('outgoing')" data-fr="＋ Courrier départ" data-ar="＋ بريد صادر">＋ Courrier départ</button></div></header>
+          <div class="mail-body">
+            <div class="mail-stats"><div class="mail-stat"><span data-fr="Courrier arrivé aujourd'hui" data-ar="الوارد اليوم">Courrier arrivé aujourd'hui</span><strong id="mailStatIncoming">0</strong><small data-fr="Enregistrements du jour" data-ar="تسجيلات اليوم">Enregistrements du jour</small></div><div class="mail-stat"><span data-fr="Courrier départ aujourd'hui" data-ar="الصادر اليوم">Courrier départ aujourd'hui</span><strong id="mailStatOutgoing">0</strong><small data-fr="Enregistrements du jour" data-ar="تسجيلات اليوم">Enregistrements du jour</small></div><div class="mail-stat"><span data-fr="En cours de traitement" data-ar="قيد المعالجة">En cours de traitement</span><strong id="mailStatProgress">0</strong><small data-fr="Dossiers ouverts" data-ar="ملفات مفتوحة">Dossiers ouverts</small></div><div class="mail-stat"><span data-fr="Délais dépassés" data-ar="تجاوزت الآجال">Délais dépassés</span><strong id="mailStatLate">0</strong><small data-fr="À vérifier par le secrétariat" data-ar="تحتاج إلى متابعة الأمانة">À vérifier par le secrétariat</small></div></div>
+            <div class="mail-toolbar"><input class="mail-search" id="mailSearch" oninput="mailRender()" placeholder="Rechercher : numéro, objet, expéditeur, référence…"><select id="mailTypeFilter" onchange="mailRender()"><option value="">Tous les courriers</option><option value="incoming">Courrier arrivé</option><option value="outgoing">Courrier départ</option></select><select id="mailStatusFilter" onchange="mailRender()"><option value="">Tous les états</option><option value="new">Nouveau</option><option value="progress">En traitement</option><option value="done">Traité / Clôturé</option><option value="archived">Archivé</option></select></div>
+            <div class="mail-tabs"><button class="active" data-mailtab="dashboard" onclick="mailSetTab('dashboard')" data-fr="Vue générale" data-ar="النظرة العامة">Vue générale</button><button data-mailtab="incoming" onclick="mailSetTab('incoming')" data-fr="Courrier arrivé" data-ar="البريد الوارد">Courrier arrivé</button><button data-mailtab="outgoing" onclick="mailSetTab('outgoing')" data-fr="Courrier départ" data-ar="البريد الصادر">Courrier départ</button><button data-mailtab="tracking" onclick="mailSetTab('tracking')" data-fr="Suivi & Relances" data-ar="المتابعة والمعالجة">Suivi & Relances</button><button data-mailtab="archive" onclick="mailSetTab('archive')" data-fr="Archives & Statistiques" data-ar="الأرشيف والإحصائيات">Archives & Statistiques</button><button data-mailtab="settings" onclick="mailSetTab('settings')" data-fr="Organisation" data-ar="التنظيم الإداري">Organisation</button></div>
+            <div class="mail-view active" id="mailViewDashboard"><div class="mail-card"><h3 data-fr="Dernières correspondances" data-ar="أحدث المراسلات">Dernières correspondances</h3><div class="mail-table-wrap"><table class="mail-table"><thead><tr><th data-fr="Référence" data-ar="الرقم">Référence</th><th data-fr="Type" data-ar="النوع">Type</th><th data-fr="Objet" data-ar="الموضوع">Objet</th><th data-fr="Expéditeur / Destinataire" data-ar="المرسل / المستلم">Expéditeur / Destinataire</th><th data-fr="Date" data-ar="التاريخ">Date</th><th data-fr="État" data-ar="الحالة">État</th><th data-fr="Dossier" data-ar="الملف">Dossier</th></tr></thead><tbody id="mailRecentBody"></tbody></table></div></div><div class="mail-note" data-fr="Mode local : les données et pièces jointes sont conservées dans le navigateur de cet appareil. Le routage inter-services et la confirmation de lecture sur d'autres appareils seront activés lors de la mise en place du serveur réseau interne." data-ar="الوضع المحلي: تُحفظ البيانات والمرفقات في متصفح هذا الجهاز. أما التوجيه الفعلي بين المصالح وتأكيد الاطلاع من أجهزة أخرى فيتطلبان لاحقاً خادماً للشبكة الداخلية.">Mode local : les données et pièces jointes sont conservées dans le navigateur de cet appareil. Le routage inter-services et la confirmation de lecture sur d'autres appareils seront activés lors de la mise en place du serveur réseau interne.</div></div>
+            <div class="mail-view" id="mailViewIncoming"><div class="mail-card"><h3 data-fr="Registre du courrier arrivé" data-ar="سجل البريد الوارد">Registre du courrier arrivé</h3><div class="mail-table-wrap"><table class="mail-table"><thead><tr><th>Référence</th><th data-fr="Objet" data-ar="الموضوع">Objet</th><th data-fr="Expéditeur" data-ar="المرسل">Expéditeur</th><th data-fr="Date d'arrivée" data-ar="تاريخ الوصول">Date d'arrivée</th><th data-fr="Importance" data-ar="الأهمية">Importance</th><th data-fr="Échéance" data-ar="الأجل">Échéance</th><th data-fr="État" data-ar="الحالة">État</th><th></th></tr></thead><tbody id="mailIncomingBody"></tbody></table></div></div></div>
+            <div class="mail-view" id="mailViewOutgoing"><div class="mail-card"><h3 data-fr="Registre du courrier départ" data-ar="سجل البريد الصادر">Registre du courrier départ</h3><div class="mail-table-wrap"><table class="mail-table"><thead><tr><th>Référence</th><th data-fr="Objet" data-ar="الموضوع">Objet</th><th data-fr="Service émetteur" data-ar="المصلحة المصدرة">Service émetteur</th><th data-fr="Destinataire" data-ar="المستلم">Destinataire</th><th data-fr="Date d'envoi" data-ar="تاريخ الإرسال">Date d'envoi</th><th data-fr="Mode d'envoi" data-ar="طريقة الإرسال">Mode d'envoi</th><th></th></tr></thead><tbody id="mailOutgoingBody"></tbody></table></div></div></div>
+            <div class="mail-view" id="mailViewTracking"><div class="mail-card"><h3 data-fr="Dossiers à suivre" data-ar="الملفات التي تتطلب المتابعة">Dossiers à suivre</h3><div class="mail-table-wrap"><table class="mail-table"><thead><tr><th>Référence</th><th data-fr="Objet" data-ar="الموضوع">Objet</th><th data-fr="Service concerné" data-ar="المصلحة المعنية">Service concerné</th><th data-fr="Échéance" data-ar="الأجل">Échéance</th><th data-fr="État" data-ar="الحالة">État</th><th></th></tr></thead><tbody id="mailTrackingBody"></tbody></table></div></div></div>
+            <div class="mail-view" id="mailViewArchive"><div class="mail-card"><h3 data-fr="Archives des correspondances" data-ar="أرشيف المراسلات">Archives des correspondances</h3><div id="mailArchiveStats"></div><div class="mail-table-wrap"><table class="mail-table"><thead><tr><th>Référence</th><th data-fr="Objet" data-ar="الموضوع">Objet</th><th data-fr="Type" data-ar="النوع">Type</th><th data-fr="Date" data-ar="التاريخ">Date</th><th data-fr="État" data-ar="الحالة">État</th><th></th></tr></thead><tbody id="mailArchiveBody"></tbody></table></div></div></div>
+            <div class="mail-view" id="mailViewSettings"><div class="mail-card"><h3 data-fr="Structure administrative modifiable" data-ar="الهيكل الإداري القابل للتعديل">Structure administrative modifiable</h3><p class="mail-small" data-fr="Une ligne par service ou agence. Les noms peuvent être adaptés à l'organigramme validé de la Direction." data-ar="سطر مستقل لكل مصلحة أو وكالة. يمكن تعديل التسميات وفق الهيكل التنظيمي المعتمد للمديرية.">Une ligne par service ou agence. Les noms peuvent être adaptés à l'organigramme validé de la Direction.</p><div class="mail-org-grid"><div class="mail-org-list"><h4 data-fr="Direction & encadrement" data-ar="الإدارة والإشراف">Direction & encadrement</h4><textarea id="mailOrgExec"></textarea></div><div class="mail-org-list"><h4 data-fr="Divisions & services" data-ar="الأقسام والمصالح">Divisions & services</h4><textarea id="mailOrgServices"></textarea></div><div class="mail-org-list"><h4 data-fr="Agences commerciales" data-ar="الوكالات التجارية">Agences commerciales</h4><textarea id="mailOrgAgencies"></textarea></div><div class="mail-org-list"><h4 data-fr="Catégories d'expéditeurs" data-ar="فئات المرسلين">Catégories d'expéditeurs</h4><textarea id="mailOrgSenders"></textarea></div></div><div class="mail-form-actions"><button class="mail-btn primary" onclick="mailSaveOrg()" data-fr="Enregistrer la structure" data-ar="حفظ الهيكل">Enregistrer la structure</button><button class="mail-btn" onclick="mailResetOrg()" data-fr="Valeurs proposées" data-ar="استعادة القيم المقترحة">Valeurs proposées</button></div></div></div>
+          </div>
+        </div>
+        <div class="mail-modal" id="mailFormModal" onclick="if(event.target===this)mailCloseForm()"><div class="mail-modal-box"><div class="mail-modal-head"><h3 id="mailFormTitle">Nouvelle correspondance</h3><button class="mail-close" onclick="mailCloseForm()">✕</button></div><div class="mail-modal-content" id="mailFormContent"></div></div></div>
+        <div class="mail-modal" id="mailDetailModal" onclick="if(event.target===this)mailCloseDetail()"><div class="mail-modal-box"><div class="mail-modal-head"><h3 id="mailDetailTitle">Dossier de correspondance</h3><button class="mail-close" onclick="mailCloseDetail()">✕</button></div><div class="mail-modal-content" id="mailDetailContent"></div></div></div>
+        <div id="mailPrintArea" style="display:none"></div>
+      </section>
+    </main>
+  </div>
+  <footer class="footer" dir="ltr" aria-label="Droits de propriété intellectuelle">
+    © 2026 Souhaib Yessaad – Tous droits de propriété intellectuelle réservés.
+  </footer>
+</div>
+
+<script>
+/* --- SYSTEM STATE & DATA --- */
+let currentLang = "fr";
+
+// Arrays for basic modules
+let journalData = [];
+let taskData = [];
+let visitorData = [];
+let taskFilter = "all";
+let visitorFilter = "present";
+
+// Arrays for the new Archive System
+// structure: { id: string (4 digits), name: string, date: string, files: array }
+let archiveBoxes = [
+  { id: "1024", name: "Dossiers RH 2026", date: "2026-10-08", files: [] },
+  { id: "8590", name: "Contrats Fournisseurs", date: "2026-10-08", files: [] }
+];
+let currentOpenBoxId = null;
+
+/* --- LOCAL PERSISTENCE FOR LEGACY MODULES --- */
+const CORE_STORAGE_KEY = "amanet_direction_core_v1";
+function saveCoreData() {
+  try {
+    localStorage.setItem(CORE_STORAGE_KEY, JSON.stringify({
+      version:1, savedAt:new Date().toISOString(),
+      journalData, taskData, visitorData, archiveBoxes
+    }));
+    return true;
+  } catch(error) {
+    console.error("Core local save failed:",error);
+    alert(currentLang==="ar"?"تعذر حفظ البيانات محلياً. صدّر نسخة احتياطية وتحقق من مساحة التخزين.":"Échec de l’enregistrement local. Exportez une sauvegarde et vérifiez l’espace disponible.");
+    return false;
+  }
+}
+function loadCoreData() {
+  try {
+    const raw=localStorage.getItem(CORE_STORAGE_KEY);
+    if(!raw)return;
+    const saved=JSON.parse(raw);
+    if(saved&&saved.version===1) {
+      if(Array.isArray(saved.journalData))journalData=saved.journalData;
+      if(Array.isArray(saved.taskData))taskData=saved.taskData;
+      if(Array.isArray(saved.visitorData))visitorData=saved.visitorData;
+      if(Array.isArray(saved.archiveBoxes))archiveBoxes=saved.archiveBoxes;
+    }
+  } catch(error) { console.error("Core local load failed:",error); }
+}
+window.addEventListener("pagehide",()=>{try{saveCoreData()}catch(_){}});
+
+/* --- UI TRANSLATION & NAVIGATION --- */
+function updateDate() {
+  const now = new Date();
+  const dateEl = document.getElementById("todayDate");
+  if(dateEl) {
+    dateEl.textContent = now.toLocaleDateString(currentLang === "ar" ? "ar-DZ" : "fr-DZ", {
+      weekday: "long", day: "2-digit", month: "long", year: "numeric"
+    });
+  }
+}
+
+function translateUI() {
+  document.documentElement.lang = currentLang === "ar" ? "ar" : "fr";
+  document.body.dir = currentLang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-fr][data-ar]").forEach(el => {
+    el.textContent = currentLang === "ar" ? el.dataset.ar : el.dataset.fr;
+  });
+  document.querySelectorAll("[data-placeholder-fr][data-placeholder-ar]").forEach(el => {
+    el.placeholder = currentLang === "ar" ? el.dataset.placeholderAr : el.dataset.placeholderFr;
+  });
+  document.getElementById("langFr").classList.toggle("active", currentLang === "fr");
+  document.getElementById("langAr").classList.toggle("active", currentLang === "ar");
+  updateDate();
+  
+  // Re-render components with translated texts if needed
+  renderArchiveBoxes();
+  renderSmartDashboard();
+  renderTasks();
+  renderJournal();
+  renderVisitors();
+}
+
+document.getElementById("langToggle").addEventListener("click", () => {
+  currentLang = currentLang === "fr" ? "ar" : "fr";
+  translateUI();
+});
+
+function showSection(section) {
+  // Hide all panels
+  document.querySelectorAll(".workspace > main > .panel-section").forEach(sec => sec.style.display = "none");
+  
+  // Show target panel
+  const target = document.getElementById(section + "Panel");
+  if (target) target.style.display = "block";
+
+  // Handle sidebar menus
+  document.querySelectorAll(".submenu-group").forEach(menu => menu.style.display = "none");
+  const targetMenu = document.getElementById("menu-" + section);
+  if (targetMenu) {
+    targetMenu.style.display = "block";
+  } else {
+    document.getElementById("menu-home").style.display = "block";
+  }
+
+  // Update active states
+  document.querySelectorAll('.mainnav button').forEach(b => b.classList.toggle('active', b.dataset.view === section));
+  document.querySelectorAll('.menu-item').forEach(b => {
+    if (b.dataset.section) b.classList.toggle('active', b.dataset.section === section);
+  });
+  
+  // Update section title
+  const activeBtn = document.querySelector(`.mainnav button[data-view="${section}"]`);
+  if(activeBtn) document.getElementById("sectionTitle").textContent = activeBtn.textContent;
+
+  // Trigger specialized renders
+  if(section === 'archive') { document.getElementById("archiveInsideView").style.display = "none"; document.getElementById("archiveBoxesView").style.display = "block"; renderArchiveBoxes(); }
+  if(section === 'smart') renderSmartDashboard();
+  if(section === 'planner') plannerRender();
+  if(section === 'assistant') assistantCheckAi();
+  if(section === 'mail') { mailSetTab('dashboard'); mailRender(); }
+}
+
+document.querySelectorAll('.menu-item, .dash-card, .mainnav button').forEach(el => {
+  el.addEventListener('click', () => {
+    const sec = el.dataset.section || el.dataset.view;
+    if (sec) showSection(sec);
+  });
+});
+
+/* --- EXPANDED SIDEBAR ACTIONS --- */
+function printDocument(title, content) {
+  const w=window.open("","_blank","width=900,height=700");
+  if(!w){alert(currentLang==="ar"?"يرجى السماح بالنوافذ المنبثقة للطباعة.":"Autorisez les fenêtres contextuelles pour lancer l'impression.");return;}
+  w.document.write(`<!doctype html><html lang="${currentLang}"><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#172b4d}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{border:1px solid #777;padding:9px;text-align:${currentLang==="ar"?"right":"left"}}th{background:#edf1f5}.sign{margin-top:50px;text-align:${currentLang==="ar"?"left":"right"}}</style></head><body>${content}<div class="sign">${currentLang==="ar"?"الإمضاء والختم":"Signature et cachet"}</div><script>window.onload=()=>window.print()<\\/script></body></html>`);
+  w.document.close();
+}
+function globalSearch() {
+  const q=prompt(currentLang==="ar"?"اكتب كلمة للبحث في السجل والمهام والزوار والأرشيف:":"Saisissez un terme à rechercher dans le journal, les tâches, les visiteurs et les archives :");
+  if(!q||!q.trim())return;
+  const term=q.trim().toLowerCase(), results=[];
+  journalData.forEach(x=>{if(`${x.subject} ${x.type} ${x.date}`.toLowerCase().includes(term))results.push({type:currentLang==="ar"?"السجل":"Journal",label:x.subject,detail:x.date})});
+  taskData.forEach(x=>{if(`${x.title} ${x.resp} ${x.status} ${x.date}`.toLowerCase().includes(term))results.push({type:currentLang==="ar"?"مهمة":"Tâche",label:x.title,detail:`${x.date} · ${x.status}`})});
+  visitorData.forEach(x=>{if(`${x.name} ${x.reason} ${x.status} ${x.date||""}`.toLowerCase().includes(term))results.push({type:currentLang==="ar"?"زائر":"Visiteur",label:x.name,detail:`${x.time} · ${x.status}`})});
+  archiveBoxes.forEach(x=>{if(`${x.id} ${x.name}`.toLowerCase().includes(term))results.push({type:currentLang==="ar"?"علبة أرشيف":"Boîte d'archives",label:x.name,detail:`#${x.id} · ${x.files.length} fichiers`})});
+  if(typeof mailState!=="undefined" && Array.isArray(mailState.records)) mailState.records.forEach(x=>{
+    const hay=`${x.subject||""} ${x.sender||""} ${x.ref||""} ${x.type||""}`;
+    if(hay.toLowerCase().includes(term))results.push({type:currentLang==="ar"?"مراسلة":"Correspondance",label:x.subject||x.number||"—",detail:x.ref||x.type||""});
+  });
+  if(typeof plannerState!=="undefined" && Array.isArray(plannerState.events)) plannerState.events.forEach(x=>{
+    const hay=`${x.title||""} ${x.place||""} ${x.entity||""} ${x.notes||""}`;
+    if(hay.toLowerCase().includes(term))results.push({type:currentLang==="ar"?"برنامج المدير":"Programme du Directeur",label:x.title||"—",detail:`${x.date||""} · ${x.start||""}`});
+  });
+  const safeQ=q.replace(/[<>&"]/g,"");
+  const rows=results.map(r=>`<tr><td>${r.type}</td><td>${r.label}</td><td>${r.detail}</td></tr>`).join("");
+  showUtilityModal(currentLang==="ar"?"نتائج البحث الشامل":"Résultats de la recherche globale",
+    `<p>${currentLang==="ar"?"نتائج البحث عن":"Résultats pour"} <b>${safeQ}</b> : ${results.length}</p><table><thead><tr><th>${currentLang==="ar"?"القسم":"Module"}</th><th>${currentLang==="ar"?"العنوان":"Élément"}</th><th>${currentLang==="ar"?"التفاصيل":"Détails"}</th></tr></thead><tbody>${rows||`<tr><td colspan="3">${currentLang==="ar"?"لا توجد نتائج":"Aucun résultat"}</td></tr>`}</tbody></table>`);
+}
+function quickAdd() {
+  const choice=prompt(currentLang==="ar"?"إضافة سريعة:\n1 - مهمة جديدة\n2 - تسجيل زائر\n3 - نشاط في السجل\n4 - علبة أرشيف":"Ajout rapide :\n1 - Nouvelle tâche\n2 - Nouveau visiteur\n3 - Activité au journal\n4 - Boîte d'archives");
+  if(choice==="1"){showSection("tasks");document.getElementById("taskTitle").focus();}
+  else if(choice==="2"){showSection("visitors");document.getElementById("vName").focus();}
+  else if(choice==="3"){showSection("journal");document.getElementById("jSubject").focus();}
+  else if(choice==="4"){showSection("archive");createNewBox();}
+}
+function showUtilityModal(title,body) {
+  document.getElementById("amanetUtilityModal")?.remove();
+  const el=document.createElement("div");el.id="amanetUtilityModal";
+  el.style.cssText="position:fixed;inset:0;background:#0008;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px";
+  el.innerHTML=`<div style="background:white;color:#24364b;width:min(900px,96vw);max-height:85vh;overflow:auto;border-radius:12px;padding:22px;box-shadow:0 12px 40px #0004"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0">${title}</h2><button onclick="document.getElementById('amanetUtilityModal').remove()" style="padding:8px 14px">✕</button></div><div style="margin-top:18px">${body}</div></div>`;
+  document.body.appendChild(el);
+}
+function printArchiveLabel() {
+  if(!archiveBoxes.length){alert(currentLang==="ar"?"لا توجد علب أرشيف.":"Aucune boîte d'archives.");return;}
+  const options=archiveBoxes.map(b=>`${b.id} — ${b.name}`).join("\n");
+  const selected=prompt((currentLang==="ar"?"أدخل رمز العلبة المكوّن من 4 أرقام:\n":"Saisissez le code à 4 chiffres de la boîte :\n")+options);
+  if(!selected)return;
+  const box=archiveBoxes.find(b=>b.id===selected.trim());
+  if(!box){alert(currentLang==="ar"?"رمز العلبة غير موجود.":"Code de boîte introuvable.");return;}
+  printDocument(currentLang==="ar"?"ملصق علبة الأرشيف":"Étiquette de boîte d'archives",
+    `<div style="border:3px solid #173f74;padding:35px;text-align:center;max-width:600px;margin:50px auto"><h2>${currentLang==="ar"?"أرشيف أمانة المديرية":"ARCHIVES — AMANET DE DIRECTION"}</h2><div style="font-size:15px;margin:25px">${box.name}</div><div style="font-size:54px;font-weight:bold;letter-spacing:8px;border:2px dashed #333;padding:18px">${box.id}</div><p>${box.date}</p></div>`);
+}
+function showArchiveInventory() {
+  const rows=archiveBoxes.flatMap(b=>b.files.length
+    ? b.files.map(f=>`<tr><td><b>${b.id}</b></td><td>${b.name}</td><td>${f.name}</td><td>${f.ref||"—"}</td><td>${f.date||b.date}</td></tr>`)
+    : [`<tr><td><b>${b.id}</b></td><td>${b.name}</td><td colspan="3">${currentLang==="ar"?"علبة فارغة":"Boîte vide"}</td></tr>`]).join("");
+  const total=archiveBoxes.reduce((n,b)=>n+b.files.length,0);
+  const table=`<table style="width:100%;border-collapse:collapse"><thead><tr><th>Code</th><th>${currentLang==="ar"?"اسم العلبة":"Boîte"}</th><th>${currentLang==="ar"?"اسم الملف":"Document"}</th><th>${currentLang==="ar"?"المرجع":"Référence"}</th><th>${currentLang==="ar"?"التاريخ":"Date"}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  showUtilityModal(currentLang==="ar"?"الجرد الشامل للأرشيف":"Inventaire général des archives",
+    `<p><b>${archiveBoxes.length}</b> ${currentLang==="ar"?"علبة أرشيف":"boîtes"} · <b>${total}</b> ${currentLang==="ar"?"ملف":"documents"}</p><div style="overflow:auto">${table}</div><p><button onclick="printDocument('${currentLang==="ar"?"جرد الأرشيف":"Inventaire des archives"}',document.querySelector('#amanetUtilityModal table').outerHTML)">🖨 ${currentLang==="ar"?"طباعة الجرد":"Imprimer l'inventaire"}</button></p>`);
+}
+
+/* --- ARCHIVE SYSTEM LOGIC (NEW) --- */
+function generate4DigitCode() {
+  return Math.floor(1000 + Math.random() * 9000).toString();
+}
+
+function createNewBox() {
+  const name = prompt(currentLang === "ar" ? "أدخل اسم علبة الأرشيف الجديدة:" : "Saisissez le nom de la nouvelle boîte :");
+  if(!name) return;
+  
+  let code;
+  // Ensure unique code
+  do { code = generate4DigitCode(); } while (archiveBoxes.find(b => b.id === code));
+  
+  archiveBoxes.unshift({
+    id: code,
+    name: name,
+    date: new Date().toISOString().slice(0,10),
+    files: []
+  });
+  saveCoreData();
+  
+  showSection('archive');
+  renderArchiveBoxes();
+}
+
+function renderArchiveBoxes() {
+  const container = document.getElementById("archiveGridContainer");
+  const searchTxt = document.getElementById("searchArchiveInput").value.toLowerCase().trim();
+  
+  const filtered = archiveBoxes.filter(b => 
+    b.id.includes(searchTxt) || b.name.toLowerCase().includes(searchTxt)
+  );
+
+  if(filtered.length === 0) {
+    container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:30px; color:#777;">${currentLang === "ar" ? "لا توجد علب مطابقة للبحث." : "Aucune boîte trouvée."}</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(b => `
+    <div class="archive-box" onclick="openArchiveBox('${b.id}')">
+      <div class="box-code">🗂️ #${b.id} <span>CODE</span></div>
+      <div class="box-title">${b.name}</div>
+      <div class="box-meta">
+        <span>📅 ${b.date}</span>
+        <span><b>${b.files.length}</b> ${currentLang === "ar" ? "ملفات" : "fichiers"}</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openArchiveBox(id) {
+  currentOpenBoxId = id;
+  const box = archiveBoxes.find(b => b.id === id);
+  if(!box) return;
+  
+  document.getElementById("archiveBoxesView").style.display = "none";
+  document.getElementById("archiveInsideView").style.display = "block";
+  
+  document.getElementById("currentBoxCodeDisplay").textContent = currentLang === "ar" ? `علبة الأرشيف رقم ${box.id}` : `Archive #${box.id}`;
+  document.getElementById("currentBoxNameDisplay").textContent = box.name;
+  
+  renderBoxFiles();
+}
+
+function closeBoxView() {
+  currentOpenBoxId = null;
+  document.getElementById("archiveInsideView").style.display = "none";
+  document.getElementById("archiveBoxesView").style.display = "block";
+  renderArchiveBoxes();
+}
+
+function addFileToBox() {
+  if(!currentOpenBoxId) return;
+  const box = archiveBoxes.find(b => b.id === currentOpenBoxId);
+  
+  const name = document.getElementById("fName").value.trim();
+  const ref = document.getElementById("fRef").value.trim();
+  const desc = document.getElementById("fDesc").value.trim();
+  
+  if(!name) { alert(currentLang === "ar" ? "يرجى كتابة اسم الملف." : "Veuillez saisir le nom du fichier."); return; }
+  
+  box.files.unshift({
+    name: name,
+    ref: ref || "N/A",
+    desc: desc || "-",
+    date: new Date().toISOString().slice(0,10)
+  });
+  
+  document.getElementById("fName").value = "";
+  document.getElementById("fRef").value = "";
+  document.getElementById("fDesc").value = "";
+  
+  saveCoreData();
+  renderBoxFiles();
+}
+
+function renderBoxFiles() {
+  const tbody = document.getElementById("boxFilesBody");
+  const box = archiveBoxes.find(b => b.id === currentOpenBoxId);
+  if(!box || box.files.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="empty-row">${currentLang === "ar" ? "هذه العلبة فارغة. أضف ملفات جديدة." : "Cette boîte est vide. Ajoutez des fichiers."}</td></tr>`;
+    return;
+  }
+  
+  tbody.innerHTML = box.files.map((f, i) => `
+    <tr>
+      <td style="font-weight:bold; color:#173f74;">${f.name}</td>
+      <td><span class="badge normal">${f.ref}</span></td>
+      <td>${f.desc}</td>
+      <td>${f.date}</td>
+      <td><button class="action-btn" onclick="deleteFileFromBox(${i})">${currentLang === "ar" ? "حذف" : "Supprimer"}</button></td>
+    </tr>
+  `).join("");
+}
+
+function deleteFileFromBox(index) {
+  if(!currentOpenBoxId) return;
+  const box = archiveBoxes.find(b => b.id === currentOpenBoxId);
+  if(confirm(currentLang === "ar" ? "هل أنت متأكد من حذف هذا الملف؟" : "Supprimer ce fichier ?")) {
+    box.files.splice(index, 1);
+    saveCoreData();
+    renderBoxFiles();
+  }
+}
+
+
+/* --- ADVANCED SMART DASHBOARD LOGIC (NEW) --- */
+function renderSmartDashboard() {
+  // 1. Calculations
+  const totalTasks = taskData.length;
+  const doneTasks = taskData.filter(t => t.status === "Terminée" || t.status === "منتهية").length;
+  let taskPerc = totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
+  
+  let totalFiles = 0;
+  archiveBoxes.forEach(b => totalFiles += b.files.length);
+  // arbitrary logic: max capacity visually set to 50 for demo
+  let archivePerc = Math.min(Math.round((totalFiles / 50) * 100), 100);
+
+  // Update UI Bars
+  document.getElementById("statTaskPerc").textContent = taskPerc + "%";
+  document.getElementById("barTask").style.width = taskPerc + "%";
+  
+  document.getElementById("statArchiveCount").textContent = totalFiles + (currentLang === "ar" ? " ملف" : " Fichiers");
+  document.getElementById("barArchive").style.width = archivePerc + "%";
+
+  // 2. Upcoming Tasks Alerts (المهام القادمة)
+  const alertsContainer = document.getElementById("smartAlertsContainer");
+  const pendingTasks = taskData.filter(t => t.status !== "Terminée" && t.status !== "منتهية").slice(0,3);
+  
+  if(pendingTasks.length === 0) {
+    alertsContainer.innerHTML = `<div style="color:#2ea44f; font-weight:bold; padding:10px;">${currentLang === "ar" ? "✔️ لا توجد مهام معلقة! العمل ممتاز." : "✔️ Aucune tâche en attente ! Excellent travail."}</div>`;
+  } else {
+    alertsContainer.innerHTML = pendingTasks.map(t => `
+      <div class="alert-box">
+        <div class="alert-title">⏳ ${currentLang === "ar" ? "مهمة مجدولة" : "Tâche planifiée"}: ${t.date}</div>
+        <div class="alert-desc">${t.title} - <b>${t.resp}</b></div>
+      </div>
+    `).join("");
+  }
+
+  // 3. Recent Timeline (الأنشطة الأخيرة)
+  const timelineContainer = document.getElementById("smartTimelineContainer");
+  const recentJournal = journalData.slice(0, 4);
+  
+  if(recentJournal.length === 0) {
+    timelineContainer.innerHTML = `<div class="empty-row" style="padding:10px!important;">${currentLang === "ar" ? "لا توجد أنشطة مسجلة بعد." : "Aucune activité récente."}</div>`;
+  } else {
+    timelineContainer.innerHTML = recentJournal.map(j => `
+      <div class="timeline-item">
+        <div class="timeline-date">${j.date} | ${j.type}</div>
+        <div class="timeline-content">${j.subject}</div>
+      </div>
+    `).join("");
+  }
+}
+
+/* --- BASIC MODULES (Journal, Tasks, Visitors) --- */
+function addJournal() {
+  const subject = document.getElementById("jSubject").value.trim();
+  if(!subject) return;
+  journalData.unshift({
+    type: document.getElementById("jType").value,
+    subject: subject,
+    date: document.getElementById("jDate").value || new Date().toISOString().slice(0,10)
+  });
+  document.getElementById("jSubject").value = "";
+  saveCoreData();
+  renderJournal();
+}
+function renderJournal() {
+  const tbody = document.getElementById("journalBody");
+  if(!journalData.length) { tbody.innerHTML = `<tr><td colspan="3" class="empty-row">-</td></tr>`; return; }
+  tbody.innerHTML = journalData.map(j => {
+    const typeLabel = currentLang === "ar"
+      ? ({ "Réunion":"اجتماع", "Visite":"زيارة", "Courrier":"مراسلة" }[j.type] || j.type)
+      : j.type;
+    return `<tr><td>${j.date}</td><td><span class="badge normal">${typeLabel}</span></td><td>${j.subject}</td></tr>`;
+  }).join("");
+}
+
+function addTask() {
+  const title = document.getElementById("taskTitle").value.trim();
+  if(!title) return;
+  taskData.unshift({
+    title: title,    resp: document.getElementById("taskResp").value,
+    date: document.getElementById("taskDate").value || new Date().toISOString().slice(0,10),
+    status: document.getElementById("taskStatus").value
+  });
+  document.getElementById("taskTitle").value = "";
+  saveCoreData();
+  renderTasks();
+}
+function markTaskDone(index) {
+  const task = taskData[index];
+  if (!task) return;
+  task.status = "Terminée";
+  saveCoreData();
+  renderTasks();
+  renderSmartDashboard();
+}
+function setTaskFilter(filter) {
+  taskFilter = filter;
+  document.querySelectorAll("#menu-tasks .menu-item").forEach((b,i)=>b.classList.toggle("active",
+    (filter==="all"&&i===0)||(filter==="ongoing"&&i===1)||(filter==="urgent"&&i===2)||(filter==="done"&&i===3)));
+  renderTasks();
+}
+function renderTasks() {
+  const tbody = document.getElementById("taskBody");
+  const today = new Date().toISOString().slice(0,10);
+  let rows = taskData.map((t,i)=>({...t,_index:i}));
+  if(taskFilter==="ongoing") rows=rows.filter(t=>!["Terminée","منتهية"].includes(t.status)&&t.date>=today);
+  if(taskFilter==="urgent") rows=rows.filter(t=>!["Terminée","منتهية"].includes(t.status)&&t.date<=today);
+  if(taskFilter==="done") rows=rows.filter(t=>["Terminée","منتهية"].includes(t.status));
+  if(!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="empty-row">${currentLang==="ar"?"لا توجد مهام ضمن هذا التصنيف.":"Aucune tâche dans cette catégorie."}</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(t => {
+    const late = !["Terminée","منتهية"].includes(t.status) && t.date < today;
+    const statusLabel = late ? (currentLang==="ar"?"متأخرة":"En retard")
+      : (currentLang==="ar" ? (["Terminée","منتهية"].includes(t.status)?"منجزة":"قيد التنفيذ") : t.status);
+    return `<tr>
+      <td style="font-weight:bold;">${t.title}</td><td>${t.resp||"—"}</td><td>${t.date}</td>
+      <td><span class="badge ${["Terminée","منتهية"].includes(t.status)?"normal":late?"high":"normal"}">${statusLabel}</span></td>
+      <td style="white-space:nowrap;">
+        ${["Terminée","منتهية"].includes(t.status) ? "" : `<button class="action-btn" title="${currentLang==="ar"?"تحديد كمنجزة":"Marquer comme terminée"}" onclick="markTaskDone(${t._index})">✓</button>`}
+        <button class="action-btn" title="${currentLang==="ar"?"حذف المهمة":"Supprimer la tâche"}" onclick="taskData.splice(${t._index},1);saveCoreData();renderTasks();renderSmartDashboard()">X</button>
+      </td>
+    </tr>`;
+  }).join("");
+}
+function addVisitor() {
+  const name = document.getElementById("vName").value.trim();
+  if(!name) return;
+  visitorData.unshift({
+    name: name,
+    reason: document.getElementById("vReason").value,
+    time: document.getElementById("vTime").value || "08:00",
+    date: new Date().toISOString().slice(0,10),
+    status: document.getElementById("vStatus").value
+  });
+  document.getElementById("vName").value = "";
+  saveCoreData();
+  renderVisitors();
+}
+function markVisitorExit(index) {
+  const visitor = visitorData[index];
+  if (!visitor || visitor.status !== "Présent") return;
+  visitor.status = "Sorti";
+  visitor.exitTime = new Date().toLocaleTimeString(currentLang === "ar" ? "ar-DZ" : "fr-FR", {hour:"2-digit", minute:"2-digit"});
+  saveCoreData();
+  renderVisitors();
+}
+function setVisitorFilter(filter) {
+  visitorFilter = filter;
+  document.querySelectorAll("#menu-visitors .menu-item").forEach((b,i)=>b.classList.toggle("active",(filter==="present"&&i===0)||(filter==="history"&&i===1)));
+  renderVisitors();
+}
+function renderVisitors() {
+  const tbody = document.getElementById("visitorBody");
+  const today = new Date().toISOString().slice(0,10);
+  const rows = visitorData.map((v,i)=>({...v,_index:i})).filter(v => visitorFilter==="present"
+    ? (v.status==="Présent" && (!v.date || v.date===today))
+    : (v.status!=="Présent" || (v.date && v.date!==today)));
+  if(!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="4" class="empty-row">${currentLang==="ar"?"لا توجد زيارات ضمن هذا العرض.":"Aucune visite dans cette vue."}</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(v => `<tr><td style="font-weight:bold;">${v.name}</td><td>${v.reason||"—"}</td><td>${v.time} · ${v.date||today}${v.exitTime?`<small style="display:block;color:#64748b">${currentLang==="ar"?"وقت المغادرة":"Sortie"}: ${v.exitTime}</small>`:""}</td><td><span class="badge ${v.status==="Présent"?"normal":"high"}">${currentLang==="ar"?(v.status==="Présent"?"متواجد":"غادر"):v.status}</span>${v.status==="Présent"?` <button class="action-btn" title="${currentLang==="ar"?"تسجيل المغادرة":"Enregistrer la sortie"}" onclick="markVisitorExit(${v._index})">${currentLang==="ar"?"مغادرة":"Sorti"}</button>`:""}</td></tr>`).join("");
+}
+function printVisitorRegister() {
+  const today=new Date().toISOString().slice(0,10);
+  const rows=visitorData.filter(v=>(v.date||today)===today);
+  const title=currentLang==="ar"?"سجل الاستقبال اليومي":"Registre journalier des visiteurs";
+  const body=rows.map(v=>`<tr><td>${v.name}</td><td>${v.reason||""}</td><td>${v.time}</td><td>${v.status}</td></tr>`).join("");
+  printDocument(title,`<h2>${title}</h2><p>${today}</p><table><thead><tr><th>${currentLang==="ar"?"الزائر":"Visiteur"}</th><th>${currentLang==="ar"?"سبب الزيارة":"Motif"}</th><th>${currentLang==="ar"?"الوقت":"Heure"}</th><th>${currentLang==="ar"?"الحالة":"État"}</th></tr></thead><tbody>${body||`<tr><td colspan="4">${currentLang==="ar"?"لا توجد زيارات اليوم":"Aucune visite aujourd'hui"}</td></tr>`}</tbody></table>`);
+}
+
+
+
+/* --- UNIFIED FULL-APPLICATION BACKUP / RESTORE --- */
+let mailReady=null, plannerReady=null;
+async function waitForAllModules(){await Promise.all([mailReady,plannerReady].filter(Boolean));}
+function downloadJsonFile(data,filename){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+async function exportFullBackup(){
+  try{
+    saveCoreData();await waitForAllModules();
+    const backup={app:"Amanet de Direction",backupType:"FULL_APPLICATION",schemaVersion:1,exportedAt:new Date().toISOString(),
+      core:{journalData,taskData,visitorData,archiveBoxes},correspondence:mailState,directorProgramme:plannerState};
+    downloadJsonFile(backup,"amanet-direction-sauvegarde-complete-"+new Date().toISOString().slice(0,10)+".json");
+    alert(currentLang==="ar"?"تم إنشاء نسخة احتياطية شاملة لجميع الأقسام. احتفظ بالملف في مكان آمن.":"Sauvegarde complète créée. Conservez le fichier dans un emplacement sûr.");
+  }catch(error){console.error("Full backup export failed:",error);alert(currentLang==="ar"?"تعذر إنشاء النسخة الاحتياطية.":"Impossible de créer la sauvegarde complète.");}
+}
+async function importFullBackup(event){
+  const file=event.target.files?.[0];if(!file)return;
+  try{
+    const b=JSON.parse(await file.text());
+    const valid=b&&b.backupType==="FULL_APPLICATION"&&b.schemaVersion===1&&b.core
+      &&Array.isArray(b.core.journalData)&&Array.isArray(b.core.taskData)&&Array.isArray(b.core.visitorData)&&Array.isArray(b.core.archiveBoxes)
+      &&b.correspondence&&Array.isArray(b.correspondence.records)&&b.directorProgramme
+      &&Array.isArray(b.directorProgramme.events)&&Array.isArray(b.directorProgramme.history);
+    if(!valid)throw new Error("Invalid full backup format");
+    if(!confirm(currentLang==="ar"?"ستستبدل الاستعادة بيانات السجل والمهام والزوار والأرشيف والبريد وبرنامج المدير الحالية. هل تريد المتابعة؟":"La restauration remplacera les données actuelles du journal, des tâches, des visiteurs, des archives, du courrier et du programme du directeur. Continuer ?"))return;
+    await waitForAllModules();
+    journalData=b.core.journalData;taskData=b.core.taskData;visitorData=b.core.visitorData;archiveBoxes=b.core.archiveBoxes;
+    mailState=b.correspondence;plannerState=b.directorProgramme;
+    saveCoreData();await mailSave();await plannerSave();
+    translateUI();mailRender();plannerRender();
+    alert(currentLang==="ar"?"تمت استعادة النسخة الاحتياطية الشاملة بنجاح.":"Sauvegarde complète restaurée avec succès.");
+  }catch(error){console.error("Full backup import failed:",error);alert(currentLang==="ar"?"تعذر استعادة الملف: النسخة غير صالحة أو لا تتوافق مع هذا الإصدار.":"Restauration impossible : fichier invalide ou incompatible avec cette version.");}
+  finally{event.target.value="";}
+}
+
+/* ================= MAIL & CORRESPONDENCE / LOCAL-FIRST MODULE =================
+   Unified correspondence dossier + append-only action history. Local browser storage;
+   multi-device delivery/read receipts require a later internal server. */
+const MAIL_DB='AmanetCorrespondenceDB',MAIL_STORE='workspace',MAIL_KEY='main';
+let mailDb=null,mailState={records:[],org:null,lastSaved:null},mailCurrentId=null;
+const mailDefaultOrg={exec:['Directeur de Distribution','Secrétariat de Direction','Chargé de Communication','Sécurité / HSE','Qualité / Environnement / Juridique'],services:['Exploitation Électricité','Exploitation Gaz','Études & Travaux Électricité','Études & Travaux Gaz','Relations Commerciales (DRC)','Ressources Humaines (DRH)','Finances & Comptabilité (DFC)','Affaires Générales / Marchés','Systèmes d’Information (SI)'],agencies:['Agence commerciale Skikda','Agence commerciale Azzaba','Agence commerciale El Harrouch','Agence commerciale Collo','Agence commerciale Tamalous','Agence commerciale Sidi Mezghiche','Agence commerciale Ramdan Djamel'],senders:['Administration publique','Collectivité locale','Client / Abonné','Entreprise / Fournisseur','Organisme public','Particulier','Autre']};
+function mailDbOpen(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('IndexedDB indisponible'));return;}const r=indexedDB.open(MAIL_DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(MAIL_STORE))r.result.createObjectStore(MAIL_STORE)};r.onsuccess=()=>{mailDb=r.result;resolve(mailDb)};r.onerror=()=>reject(r.error)})}
+async function mailLoad(){try{await mailDbOpen();const d=await new Promise((resolve,reject)=>{const tx=mailDb.transaction(MAIL_STORE,'readonly'),r=tx.objectStore(MAIL_STORE).get(MAIL_KEY);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});if(d&&Array.isArray(d.records))mailState={...mailState,...d};}catch(e){console.warn('Mail IndexedDB unavailable',e);try{const d=JSON.parse(localStorage.getItem('amanet_correspondence_fallback')||'null');if(d)mailState={...mailState,...d}}catch(_){}}mailEnsureOrg();mailRender();}
+async function mailSave(){mailState.lastSaved=new Date().toISOString();try{if(!mailDb)await mailDbOpen();await new Promise((resolve,reject)=>{const tx=mailDb.transaction(MAIL_STORE,'readwrite');tx.objectStore(MAIL_STORE).put(mailState,MAIL_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});}catch(e){try{localStorage.setItem('amanet_correspondence_fallback',JSON.stringify(mailState));}catch(_){alert(currentLang==='ar'?'تعذر حفظ البيانات محلياً.':'Impossible d’enregistrer les données localement.');throw e;}}}
+function mailUid(){return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function mailEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function mailToday(){return new Date().toISOString().slice(0,10)}
+function mailT(k){const ar=currentLang==='ar';const x={incoming:ar?'وارد':'Arrivée',outgoing:ar?'صادر':'Départ',new:ar?'جديد':'Nouveau',progress:ar?'قيد المعالجة':'En traitement',done:ar?'تمت المعالجة / مغلق':'Traité / Clôturé',archived:ar?'مؤرشف':'Archivé',normal:ar?'عادي':'Normal',urgent:ar?'مستعجل':'Urgent',veryurgent:ar?'مستعجل جداً':'Très urgent',confidential:ar?'سري':'Confidentiel'};return x[k]||k}
+function mailEnsureOrg(){if(!mailState.org)mailState.org=JSON.parse(JSON.stringify(mailDefaultOrg));}
+function mailSequence(type){const y=new Date().getFullYear(),prefix=(type==='incoming'?'ARR':'DEP')+'-'+y+'-';const nums=mailState.records.filter(r=>r.type===type&&r.ref?.startsWith(prefix)).map(r=>Number(r.ref.slice(prefix.length))||0);return prefix+String(Math.max(0,...nums)+1).padStart(4,'0')}
+function mailStatus(r){if(r.status==='archived')return 'archived';if(r.status==='done')return 'done';if(r.deadline&&r.deadline<mailToday())return 'late';return r.status||'new'}
+function mailStatusHtml(r){const st=mailStatus(r),cls=st==='late'?'late':st==='done'?'done':st==='archived'?'archived':st==='progress'?'progress':'new';return `<span class="mail-status ${cls}">${st==='late'?(currentLang==='ar'?'متأخر':'En retard'):mailT(st)}</span>`}
+function mailSetTab(tab){document.querySelectorAll('[data-mailtab]').forEach(b=>b.classList.toggle('active',b.dataset.mailtab===tab));document.querySelectorAll('.mail-view').forEach(v=>v.classList.remove('active'));const id='mailView'+tab.charAt(0).toUpperCase()+tab.slice(1);document.getElementById(id)?.classList.add('active');mailRender();if(tab==='settings')mailLoadOrgFields();}
+function mailFiltered(){const q=(document.getElementById('mailSearch')?.value||'').trim().toLowerCase(),typ=document.getElementById('mailTypeFilter')?.value||'',st=document.getElementById('mailStatusFilter')?.value||'';return mailState.records.filter(r=>(!typ||r.type===typ)&&(!st||mailStatus(r)===st)&&(!q||[r.ref,r.subject,r.sender,r.recipient,r.senderRef,r.linkedRef,r.department,r.summary].join(' ').toLowerCase().includes(q)))}
+function mailRows(list,mode){if(!list.length)return `<tr><td colspan="9" class="mail-empty">${currentLang==='ar'?'لا توجد مراسلات مسجلة في هذا القسم.':'Aucune correspondance enregistrée dans cette rubrique.'}</td></tr>`;return list.map(r=>{const who=r.type==='incoming'?(r.sender||'—'):(r.recipient||'—'),date=r.type==='incoming'?r.arrivalDate:r.issueDate;return `<tr><td class="mail-ref">${mailEsc(r.ref)}</td><td>${mailEsc(r.subject)}</td><td>${mailEsc(who)}</td><td>${mailEsc(date||'—')}</td><td>${mailStatusHtml(r)}</td><td><button class="action-btn" onclick="mailOpenDetail('${r.id}')">${currentLang==='ar'?'فتح الملف':'Ouvrir'}</button></td></tr>`}).join('')}
+function mailRender(){if(!mailState)return;const list=mailFiltered(),today=mailToday();const incoming=mailState.records.filter(r=>r.type==='incoming'),outgoing=mailState.records.filter(r=>r.type==='outgoing');document.getElementById('mailStatIncoming').textContent=incoming.filter(r=>r.arrivalDate===today).length;document.getElementById('mailStatOutgoing').textContent=outgoing.filter(r=>r.issueDate===today).length;document.getElementById('mailStatProgress').textContent=mailState.records.filter(r=>r.status==='progress').length;document.getElementById('mailStatLate').textContent=mailState.records.filter(r=>r.type==='incoming'&&r.status!=='done'&&r.status!=='archived'&&r.deadline&&r.deadline<today).length;
+const byDate=(a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''));const recent=[...list].sort(byDate).slice(0,12);document.getElementById('mailRecentBody').innerHTML=recent.length?recent.map(r=>`<tr><td class="mail-ref">${mailEsc(r.ref)}</td><td>${mailT(r.type)}</td><td>${mailEsc(r.subject)}</td><td>${mailEsc(r.type==='incoming'?r.sender:r.recipient)}</td><td>${mailEsc(r.type==='incoming'?r.arrivalDate:r.issueDate)}</td><td>${mailStatusHtml(r)}</td><td><button class="action-btn" onclick="mailOpenDetail('${r.id}')">${currentLang==='ar'?'فتح':'Ouvrir'}</button></td></tr>`).join(''):`<tr><td colspan="7" class="mail-empty">${currentLang==='ar'?'لا توجد مراسلات بعد. ابدأ بتسجيل بريد وارد أو صادر.':'Aucune correspondance. Commencez par enregistrer un courrier arrivé ou départ.'}</td></tr>`;
+const inc=list.filter(r=>r.type==='incoming').sort(byDate),out=list.filter(r=>r.type==='outgoing').sort(byDate);document.getElementById('mailIncomingBody').innerHTML=inc.length?inc.map(r=>`<tr><td class="mail-ref">${mailEsc(r.ref)}</td><td>${mailEsc(r.subject)}</td><td>${mailEsc(r.sender)}</td><td>${mailEsc(r.arrivalDate)}</td><td>${mailT(r.importance)}</td><td>${mailEsc(r.deadline||'—')}</td><td>${mailStatusHtml(r)}</td><td><button class="action-btn" onclick="mailOpenDetail('${r.id}')">${currentLang==='ar'?'فتح':'Ouvrir'}</button></td></tr>`).join(''):`<tr><td colspan="8" class="mail-empty">—</td></tr>`;
+document.getElementById('mailOutgoingBody').innerHTML=out.length?out.map(r=>`<tr><td class="mail-ref">${mailEsc(r.ref)}</td><td>${mailEsc(r.subject)}</td><td>${mailEsc(r.department||'—')}</td><td>${mailEsc(r.recipient||'—')}</td><td>${mailEsc(r.issueDate)}</td><td>${mailEsc(r.dispatch||'—')}</td><td><button class="action-btn" onclick="mailOpenDetail('${r.id}')">${currentLang==='ar'?'فتح':'Ouvrir'}</button></td></tr>`).join(''):`<tr><td colspan="7" class="mail-empty">—</td></tr>`;
+const tracking=mailState.records.filter(r=>r.type==='incoming'&&r.status!=='done'&&r.status!=='archived').sort((a,b)=>String(a.deadline||'9999').localeCompare(String(b.deadline||'9999')));document.getElementById('mailTrackingBody').innerHTML=tracking.length?tracking.map(r=>`<tr><td class="mail-ref">${mailEsc(r.ref)}</td><td>${mailEsc(r.subject)}</td><td>${mailEsc(r.department||'—')}</td><td>${mailEsc(r.deadline||'—')}</td><td>${mailStatusHtml(r)}</td><td><button class="action-btn" onclick="mailOpenDetail('${r.id}')">${currentLang==='ar'?'متابعة':'Suivre'}</button></td></tr>`).join(''):`<tr><td colspan="6" class="mail-empty">${currentLang==='ar'?'لا توجد ملفات مفتوحة للمتابعة.':'Aucun dossier ouvert à suivre.'}</td></tr>`;
+const archived=mailState.records.filter(r=>r.status==='archived').sort(byDate);document.getElementById('mailArchiveBody').innerHTML=archived.length?archived.map(r=>`<tr><td class="mail-ref">${mailEsc(r.ref)}</td><td>${mailEsc(r.subject)}</td><td>${mailT(r.type)}</td><td>${mailEsc(r.type==='incoming'?r.arrivalDate:r.issueDate)}</td><td>${mailStatusHtml(r)}</td><td><button class="action-btn" onclick="mailOpenDetail('${r.id}')">${currentLang==='ar'?'فتح':'Ouvrir'}</button></td></tr>`).join(''):`<tr><td colspan="6" class="mail-empty">—</td></tr>`;document.getElementById('mailArchiveStats').innerHTML=`<div class="mail-stats"><div class="mail-stat"><span>${currentLang==='ar'?'إجمالي الملفات':'Total dossiers'}</span><strong>${mailState.records.length}</strong></div><div class="mail-stat"><span>${currentLang==='ar'?'الوارد':'Arrivées'}</span><strong>${incoming.length}</strong></div><div class="mail-stat"><span>${currentLang==='ar'?'الصادر':'Départs'}</span><strong>${outgoing.length}</strong></div><div class="mail-stat"><span>${currentLang==='ar'?'المؤرشفة':'Archivés'}</span><strong>${archived.length}</strong></div></div>`;}
+function mailOpenForm(type){const ar=currentLang==='ar',incoming=type==='incoming',ref=mailSequence(type),org=mailState.org||mailDefaultOrg,opts=a=>a.map(x=>`<option>${mailEsc(x)}</option>`).join('');document.getElementById('mailFormTitle').textContent=ar?(incoming?'تسجيل مراسلة واردة جديدة':'تسجيل مراسلة صادرة جديدة'):(incoming?'Enregistrer un courrier arrivé':'Enregistrer un courrier départ');document.getElementById('mailFormContent').innerHTML=`<form onsubmit="mailSubmitForm(event,'${type}')"><div class="mail-form-grid"><div class="mail-field"><label>${ar?'الرقم التسلسلي الآلي':'Référence séquentielle automatique'}</label><input value="${ref}" readonly></div><div class="mail-field"><label>${ar?'تاريخ التسجيل':'Date d’enregistrement'}</label><input type="date" id="mfDate" required value="${mailToday()}"></div>${incoming?`<div class="mail-field"><label>${ar?'رقم المراسلة الأصلية':'N° du courrier d’origine'}</label><input id="mfOriginalNo"></div><div class="mail-field"><label>${ar?'تاريخ المراسلة الأصلية':'Date du courrier d’origine'}</label><input type="date" id="mfOriginalDate"></div><div class="mail-field"><label>${ar?'المرسل':'Expéditeur'}</label><input id="mfSender" list="mailSenderList" required><datalist id="mailSenderList">${opts(org.senders)}</datalist></div><div class="mail-field"><label>${ar?'فئة المرسل':'Catégorie expéditeur'}</label><select id="mfSenderCat">${opts(org.senders)}</select></div>`:`<div class="mail-field"><label>${ar?'المصلحة المصدرة':'Service émetteur'}</label><select id="mfDepartment">${opts([...org.services,...org.exec])}</select></div><div class="mail-field"><label>${ar?'المستلم / الجهة المستقبلة':'Destinataire(s)'}</label><input id="mfRecipient" list="mailRecipientList" required><datalist id="mailRecipientList">${opts([...org.services,...org.agencies,...org.exec])}</datalist></div>`}<div class="mail-field full"><label>${ar?'موضوع المراسلة':'Objet du courrier'}</label><input id="mfSubject" required maxlength="240"></div><div class="mail-field full"><label>${ar?'ملخص / مضمون المراسلة':'Résumé / contenu'}</label><textarea id="mfSummary"></textarea></div><div class="mail-field"><label>${ar?'المرجع المرتبط (اختياري)':'Référence liée (facultatif)'}</label><input id="mfLinkedRef" placeholder="Client / projet / contrat..."></div>${incoming?`<div class="mail-field"><label>${ar?'درجة الأهمية والسرية':'Importance & confidentialité'}</label><select id="mfImportance"><option value="normal">${ar?'عادي':'Normal'}</option><option value="urgent">${ar?'مستعجل':'Urgent'}</option><option value="veryurgent">${ar?'مستعجل جداً':'Très urgent'}</option><option value="confidential">${ar?'سري':'Confidentiel'}</option></select></div><div class="mail-field"><label>${ar?'أجل الرد':'Délai de réponse'}</label><input type="date" id="mfDeadline"></div><div class="mail-field"><label>${ar?'المصلحة المقترحة للمعالجة':'Service proposé pour traitement'}</label><select id="mfDepartment"><option value="">—</option>${opts(org.services)}</select></div>`:`<div class="mail-field"><label>${ar?'طريقة الإرسال':'Mode d’expédition'}</label><select id="mfDispatch"><option>${ar?'الشبكة الداخلية':'Réseau interne'}</option><option>${ar?'الساعي':'Coursier'}</option><option>${ar?'البريد الموصى عليه':'Courrier recommandé'}</option><option>${ar?'البريد الإلكتروني الرسمي':'E-mail officiel'}</option><option>${ar?'تسليم مباشر':'Remise directe'}</option></select></div><div class="mail-field"><label>${ar?'ربط بوارد سابق (اختياري)':'Lier à un courrier arrivé (facultatif)'}</label><select id="mfLinkedIncoming"><option value="">—</option>${mailState.records.filter(r=>r.type==='incoming').map(r=>`<option value="${r.id}">${mailEsc(r.ref)} · ${mailEsc(r.subject)}</option>`).join('')}</select></div>`}<div class="mail-field full"><label>${ar?'إرفاق ملفات (PDF أو صور)':'Pièces jointes (PDF ou images)'}</label><input id="mfFiles" type="file" multiple accept=".pdf,image/*"><div class="mail-small">${ar?'تحفظ المرفقات محلياً داخل قاعدة بيانات المتصفح.':'Les pièces jointes sont stockées localement dans la base du navigateur.'}</div></div></div><div class="mail-form-actions"><button class="mail-btn primary" type="submit">${ar?'حفظ وتسجيل المراسلة':'Enregistrer la correspondance'}</button><button class="mail-btn" type="button" onclick="mailCloseForm()">${ar?'إلغاء':'Annuler'}</button></div></form>`;document.getElementById('mailFormModal').classList.add('open')}
+function mailCloseForm(){document.getElementById('mailFormModal').classList.remove('open')}
+async function mailSubmitForm(ev,type){ev.preventDefault();const g=id=>document.getElementById(id)?.value||'',files=[...(document.getElementById('mfFiles')?.files||[])];if(files.reduce((n,f)=>n+f.size,0)>12*1024*1024){alert(currentLang==='ar'?'حجم المرفقات يتجاوز 12 ميغابايت في عملية واحدة.':'Les pièces jointes dépassent 12 Mo pour un seul enregistrement.');return;}const attachments=await Promise.all(files.map(f=>new Promise((resolve,reject)=>{const rd=new FileReader();rd.onload=()=>resolve({name:f.name,type:f.type,size:f.size,data:rd.result});rd.onerror=reject;rd.readAsDataURL(f)})));const incoming=type==='incoming',id=mailUid(),record={id,type,ref:mailSequence(type),createdAt:new Date().toISOString(),status:'new',subject:g('mfSubject').trim(),summary:g('mfSummary'),linkedRef:g('mfLinkedRef'),attachments,events:[],...(incoming?{arrivalDate:g('mfDate'),originalNo:g('mfOriginalNo'),originalDate:g('mfOriginalDate'),sender:g('mfSender'),senderCategory:g('mfSenderCat'),importance:g('mfImportance'),deadline:g('mfDeadline'),department:g('mfDepartment')}:{issueDate:g('mfDate'),department:g('mfDepartment'),recipient:g('mfRecipient'),dispatch:g('mfDispatch'),linkedIncoming:g('mfLinkedIncoming')})};record.events.push({action:currentLang==='ar'?'تسجيل المراسلة':'Enregistrement du courrier',at:record.createdAt,actor:currentLang==='ar'?'الأمانة':'Secrétariat',note:record.summary||''});mailState.records.unshift(record);if(!incoming&&record.linkedIncoming){const parent=mailState.records.find(r=>r.id===record.linkedIncoming);if(parent){parent.events.push({action:currentLang==='ar'?'ربط برد صادر':'Réponse sortante liée',at:new Date().toISOString(),actor:currentLang==='ar'?'الأمانة':'Secrétariat',note:record.ref+' · '+record.subject});}}await mailSave();mailCloseForm();mailRender();mailOpenDetail(id)}
+function mailOpenDetail(id){const r=mailState.records.find(x=>x.id===id);if(!r)return;mailCurrentId=id;const ar=currentLang==='ar',type=mailT(r.type),fields=r.type==='incoming'?[['المرسل / Expéditeur',r.sender],['فئة المرسل / Catégorie',r.senderCategory],['تاريخ الوصول / Arrivée',r.arrivalDate],['رقم الأصل / N° original',r.originalNo],['تاريخ الأصل / Date original',r.originalDate],['الأهمية / Importance',mailT(r.importance)],['أجل الرد / Échéance',r.deadline],['المصلحة / Service',r.department],['المرجع المرتبط / Référence',r.linkedRef]]:[['المصلحة المصدرة / Service émetteur',r.department],['المستلم / Destinataire',r.recipient],['تاريخ الإرسال / Date',r.issueDate],['طريقة الإرسال / Mode',r.dispatch],['الوارد المرتبط / Courrier lié',mailState.records.find(x=>x.id===r.linkedIncoming)?.ref||'—'],['المرجع المرتبط / Référence',r.linkedRef]];document.getElementById('mailDetailTitle').textContent=r.ref+' · '+r.subject;document.getElementById('mailDetailContent').innerHTML=`<div class="mail-detail-grid"><div class="mail-detail-item"><small>${ar?'نوع الملف':'Type'}</small><strong>${type}</strong></div><div class="mail-detail-item"><small>${ar?'الحالة':'État'}</small><strong>${mailStatusHtml(r)}</strong></div>${fields.map(f=>`<div class="mail-detail-item"><small>${mailEsc(f[0])}</small><strong>${mailEsc(f[1]||'—')}</strong></div>`).join('')}<div class="mail-detail-item"><small>${ar?'الموضوع':'Objet'}</small><strong>${mailEsc(r.subject)}</strong></div><div class="mail-detail-item"><small>${ar?'الملخص':'Résumé'}</small><strong>${mailEsc(r.summary||'—')}</strong></div></div><div class="mail-card" style="margin-top:12px"><h3>${ar?'الإجراءات وسجل التتبع':'Actions & historique'}</h3><div class="mail-form-grid"><div class="mail-field"><label>${ar?'إضافة إجراء / ملاحظة':'Ajouter une action / note'}</label><select id="mailActionType"><option value="توجيه / Orientation">${ar?'توجيه':'Orientation'}</option><option value="تعليمة المدير / Instruction">${ar?'تعليمة المدير':'Instruction du directeur'}</option><option value="استلام / Réception">${ar?'استلام':'Réception'}</option><option value="معالجة / Traitement">${ar?'معالجة':'Traitement'}</option><option value="تذكير / Relance">${ar?'تذكير':'Relance'}</option><option value="رد / Réponse">${ar?'رد':'Réponse'}</option><option value="ملاحظة / Note">${ar?'ملاحظة':'Note'}</option></select></div><div class="mail-field"><label>${ar?'الجهة / المسؤول':'Service / responsable'}</label><input id="mailActionActor" placeholder="${ar?'اسم المصلحة أو المسؤول':'Service ou responsable'}"></div><div class="mail-field full"><label>${ar?'تفاصيل الإجراء':'Détails de l’action'}</label><textarea id="mailActionNote"></textarea></div></div><div class="mail-form-actions"><button class="mail-btn primary" onclick="mailAddEvent()">${ar?'إضافة إلى السجل':'Ajouter à l’historique'}</button><select id="mailNewStatus" style="padding:8px;border:1px solid #d7dde4;border-radius:4px"><option value="new">${mailT('new')}</option><option value="progress">${mailT('progress')}</option><option value="done">${mailT('done')}</option><option value="archived">${mailT('archived')}</option></select><button class="mail-btn" onclick="mailChangeStatus()">${ar?'تحديث الحالة':'Mettre à jour l’état'}</button></div><div class="mail-timeline">${[...(r.events||[])].reverse().map(e=>`<div class="mail-event"><b>${mailEsc(e.action)}</b> · ${mailEsc(e.actor||'—')}<div>${mailEsc(e.note||'')}</div><small>${new Date(e.at).toLocaleString(ar?'ar-DZ':'fr-FR')}</small></div>`).join('')}</div></div><div class="mail-card"><h3>${ar?'المرفقات':'Pièces jointes'}</h3>${(r.attachments||[]).length?r.attachments.map((a,i)=>`<div class="mail-attachment">📎 ${mailEsc(a.name)} <span class="mail-small">(${Math.round(a.size/1024)} Ko)</span><button class="action-btn" onclick="mailDownloadAttachment('${r.id}',${i})">${ar?'تحميل':'Télécharger'}</button></div>`).join(''):`<div class="mail-small">${ar?'لا توجد مرفقات.':'Aucune pièce jointe.'}</div>`}</div><div class="mail-form-actions"><button class="mail-btn" onclick="mailPrintCard('${r.id}')">${ar?'طباعة بطاقة التتبع / PDF':'Imprimer la fiche / PDF'}</button><button class="mail-btn" onclick="mailExportRecord('${r.id}')">${ar?'تصدير ملف المراسلة':'Exporter le dossier'}</button></div><div class="mail-note">${ar?'هذا سجل محلي على الجهاز الحالي. الاطلاع المؤكد من أجهزة المصالح الأخرى غير متاح قبل تفعيل الخادم الداخلي.':'Ce dossier est local à cet appareil. Les accusés de lecture depuis les autres services nécessitent le serveur interne.'}</div>`;document.getElementById('mailDetailModal').classList.add('open')}
+function mailCloseDetail(){document.getElementById('mailDetailModal').classList.remove('open')}
+async function mailAddEvent(){const r=mailState.records.find(x=>x.id===mailCurrentId);if(!r)return;const note=document.getElementById('mailActionNote').value.trim(),actor=document.getElementById('mailActionActor').value.trim();r.events.push({action:document.getElementById('mailActionType').value,at:new Date().toISOString(),actor:actor|| (currentLang==='ar'?'الأمانة':'Secrétariat'),note});if(r.status==='new')r.status='progress';await mailSave();mailOpenDetail(r.id);mailRender()}
+async function mailChangeStatus(){const r=mailState.records.find(x=>x.id===mailCurrentId);if(!r)return;const st=document.getElementById('mailNewStatus').value;r.status=st;r.events.push({action:currentLang==='ar'?'تغيير حالة الملف':'Changement d’état',at:new Date().toISOString(),actor:currentLang==='ar'?'الأمانة':'Secrétariat',note:mailT(st)});await mailSave();mailOpenDetail(r.id);mailRender()}
+function mailDownloadAttachment(id,i){const r=mailState.records.find(x=>x.id===id),a=r?.attachments?.[i];if(!a)return;const link=document.createElement('a');link.href=a.data;link.download=a.name;link.click()}
+function mailExportRecord(id){const r=mailState.records.find(x=>x.id===id);if(!r)return;const blob=new Blob([JSON.stringify(r,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=r.ref+'-dossier.json';a.click();URL.revokeObjectURL(url)}
+function mailPrintCard(id){const r=mailState.records.find(x=>x.id===id);if(!r)return;const ev=(r.events||[]).map(e=>`<tr><td>${mailEsc(new Date(e.at).toLocaleString())}</td><td>${mailEsc(e.action)}</td><td>${mailEsc(e.actor)}</td><td>${mailEsc(e.note)}</td></tr>`).join('');const details=r.type==='incoming'?`<p>المرسل: ${mailEsc(r.sender||'—')} | تاريخ الوصول: ${mailEsc(r.arrivalDate||'—')} | الأهمية: ${mailEsc(mailT(r.importance))} | الأجل: ${mailEsc(r.deadline||'—')}</p>`:`<p>المصلحة: ${mailEsc(r.department||'—')} | المستلم: ${mailEsc(r.recipient||'—')} | تاريخ الإرسال: ${mailEsc(r.issueDate||'—')} | الطريقة: ${mailEsc(r.dispatch||'—')}</p>`;const area=document.getElementById('mailPrintArea');area.style.display='block';area.innerHTML=`<div style="font-family:Arial;direction:rtl;color:#222"><h2 style="text-align:center">سونلغاز – مديرية التوزيع سكيكدة</h2><h3 style="text-align:center">بطاقة تتبع مراسلة إدارية</h3><hr><h3>${mailEsc(r.ref)}</h3><p><b>الموضوع:</b> ${mailEsc(r.subject)}</p>${details}<p><b>الملخص:</b> ${mailEsc(r.summary||'—')}</p><p><b>الحالة:</b> ${mailEsc(mailT(mailStatus(r)))}</p><h3>سجل الإجراءات</h3><table border="1" cellspacing="0" cellpadding="6" width="100%"><tr><th>التاريخ</th><th>الإجراء</th><th>الجهة</th><th>التفاصيل</th></tr>${ev}</table><p style="margin-top:40px">تأشيرة / إمضاء: ........................................</p></div>`;document.body.classList.add('mail-printing');window.print();document.body.classList.remove('mail-printing');area.style.display='none'}
+function mailLoadOrgFields(){mailEnsureOrg();document.getElementById('mailOrgExec').value=mailState.org.exec.join('\n');document.getElementById('mailOrgServices').value=mailState.org.services.join('\n');document.getElementById('mailOrgAgencies').value=mailState.org.agencies.join('\n');document.getElementById('mailOrgSenders').value=mailState.org.senders.join('\n')}
+async function mailSaveOrg(){mailState.org={exec:document.getElementById('mailOrgExec').value.split('\n').map(x=>x.trim()).filter(Boolean),services:document.getElementById('mailOrgServices').value.split('\n').map(x=>x.trim()).filter(Boolean),agencies:document.getElementById('mailOrgAgencies').value.split('\n').map(x=>x.trim()).filter(Boolean),senders:document.getElementById('mailOrgSenders').value.split('\n').map(x=>x.trim()).filter(Boolean)};await mailSave();alert(currentLang==='ar'?'تم حفظ الهيكل الإداري محلياً.':'Structure administrative enregistrée localement.')}
+function mailResetOrg(){mailState.org=JSON.parse(JSON.stringify(mailDefaultOrg));mailLoadOrgFields()}
+const mailOriginalTranslateUI=translateUI;translateUI=function(){mailOriginalTranslateUI();if(mailState){mailRender();if(document.getElementById('mailViewSettings')?.classList.contains('active'))mailLoadOrgFields();}};
+mailReady=mailLoad();
+
+/* ================= DIRECTOR PROGRAMME / LOCAL SCHEDULER =================
+   Independent IndexedDB module. No external service and no automatic rescheduling. */
+const PLANNER_DB='AmanetDirectorPlanner', PLANNER_STORE='workspace', PLANNER_KEY='main';
+const AMANET_AI_API='https://amanet-ai-gateway.onrender.com';
+let plannerState={events:[],history:[],settings:{start:'08:00',end:'16:00',days:[0,1,2,3,4]},lastSaved:null};
+let plannerView='overview',plannerMode='week',plannerEditId=null,plannerPendingSuggestion=null;
+let plannerDb=null;
+const plannerText={
+ ar:{title:'برنامج أعمال المدير',sub:'التخطيط والجدولة والمتابعة والتحليل في مساحة مستقلة',export:'تصدير نسخة احتياطية',import:'استعادة نسخة',add:'+ نشاط جديد',nav:'إدارة البرنامج',overview:'النظرة العامة',calendar:'التقويم والجدول',activities:'كل الأنشطة',insights:'التحليل والإحصائيات',history:'السجل والأرشيف',settings:'إعدادات الدوام',day:'يومي',week:'أسبوعي',month:'شهري',today:'اليوم',events:'الأنشطة المسجلة',busy:'نسبة الانشغال',upcoming:'مواعيد قادمة',conflicts:'تعارضات',new:'إضافة نشاط إلى برنامج المدير',edit:'تعديل النشاط',type:'نوع النشاط',titleLabel:'عنوان النشاط *',date:'التاريخ *',start:'ساعة البداية *',end:'ساعة النهاية *',place:'المكان',entity:'الشخص / الجهة المعنية',priority:'الأولوية',importance:'الأهمية',notes:'ملاحظات',status:'الحالة',attendees:'المشاركون (للاجتماعات)',agenda:'جدول الأعمال',decisions:'القرارات',owner:'المسؤول عن التنفيذ',deadline:'أجل التنفيذ',result:'نتيجة الاستقبال / الزيارة',files:'وثائق مرتبطة',save:'حفظ النشاط',cancel:'إلغاء',close:'إغلاق',meeting:'اجتماع',reception:'استقبال',visit:'زيارة ميدانية',task:'مهمة إدارية',appointment:'موعد / التزام',block:'انشغال / غياب',work:'عمل إداري',normal:'عادية',high:'مهمة',urgent:'مستعجلة',planned:'مبرمج',done:'منجز',postponed:'مؤجل',cancelled:'ملغى',conflictMsg:'يوجد تعارض زمني مع نشاط آخر.',suggest:'اقتراح مواعيد بديلة',reason:'سبب الاقتراح',accept:'اعتماد هذا الموعد',suggestNone:'لم يتم العثور على فترة مناسبة ضمن الأيام المقبلة وفق إعدادات الدوام.',cancelReason:'اكتب سبب الإلغاء:',confirmCancel:'تأكيد الإلغاء',search:'بحث بالعنوان أو الشخص أو الجهة...',all:'كل الأنواع',empty:'لا توجد أنشطة في هذه الفترة.',saveOk:'تم حفظ النشاط محليًا.',delete:'إلغاء النشاط',view:'عرض التفاصيل',historyTitle:'سجل العمليات والتعديلات',settingsTitle:'ساعات وأيام العمل',workStart:'بداية الدوام',workEnd:'نهاية الدوام',workDays:'أيام العمل',saveSettings:'حفظ الإعدادات',exportOk:'تم تجهيز ملف النسخة الاحتياطية.',importConfirm:'سيؤدي الاستيراد إلى استبدال بيانات برنامج المدير الحالية. هل تريد المتابعة؟',importOk:'تمت استعادة النسخة الاحتياطية.',overdue:'مهام متأخرة',free:'فترات متاحة',busyLabel:'مشغول',suggestWhy:'فترة خالية ضمن ساعات وأيام الدوام ولا تتعارض مع الأنشطة المسجلة.',historyEmpty:'لا يوجد سجل عمليات بعد.',statsTitle:'مؤشرات البرنامج',dailyReport:'تقرير الفترة',load:'الانشغال',hours:'ساعة',monthDays:'أيام الشهر',assistant:'مساعد البرنامج',ask:'اكتب سؤالك عن برنامج المدير...',askBtn:'تحليل',assistantHint:'المساعد الذكي يتصل بخدمة OpenAI عبر خادم آمن. يُرسل سؤالك وملخص برنامج المدير للتحليل؛ لا ترسل معلومات سرية.',meetingFields:'بيانات الاجتماع والمتابعة',visitFields:'بيانات الاستقبال / الزيارة',attachmentsHint:'يمكن إرفاق ملفات صغيرة؛ تحفظ داخل قاعدة بيانات المتصفح.',dateRange:'الفترة',filter:'تصفية',allStatus:'كل الحالات',saveFail:'تعذر حفظ البيانات في قاعدة المتصفح. صدّر نسخة احتياطية وتحقق من مساحة التخزين.'},
+ fr:{title:'Programme du Directeur',sub:'Planification, calendrier, suivi et analyse dans un espace indépendant',export:'Exporter une sauvegarde',import:'Restaurer une sauvegarde',add:'+ Nouvelle activité',nav:'Gestion du programme',overview:'Vue générale',calendar:'Calendrier',activities:'Toutes les activités',insights:'Analyses & statistiques',history:'Historique & archives',settings:'Horaires de travail',day:'Jour',week:'Semaine',month:'Mois',today:"Aujourd'hui",events:'Activités enregistrées',busy:'Taux d’occupation',upcoming:'À venir',conflicts:'Conflits',new:'Ajouter une activité',edit:'Modifier l’activité',type:'Type d’activité',titleLabel:'Intitulé *',date:'Date *',start:'Début *',end:'Fin *',place:'Lieu',entity:'Personne / organisme',priority:'Priorité',importance:'Importance',notes:'Notes',status:'État',attendees:'Participants',agenda:'Ordre du jour',decisions:'Décisions',owner:'Responsable',deadline:'Échéance',result:'Résultat',files:'Documents joints',save:'Enregistrer',cancel:'Annuler',close:'Fermer',meeting:'Réunion',reception:'Accueil',visit:'Visite terrain',task:'Tâche administrative',appointment:'Rendez-vous',block:'Indisponibilité / absence',work:'Travail administratif',normal:'Normale',high:'Importante',urgent:'Urgente',planned:'Planifié',done:'Réalisé',postponed:'Reporté',cancelled:'Annulé',conflictMsg:'Un chevauchement existe avec une autre activité.',suggest:'Proposer des créneaux',reason:'Motif',accept:'Confirmer ce créneau',suggestNone:'Aucun créneau trouvé selon les horaires configurés.',cancelReason:'Motif de l’annulation :',confirmCancel:'Confirmer l’annulation',search:'Rechercher par titre, personne ou organisme...',all:'Tous les types',empty:'Aucune activité pour cette période.',saveOk:'Activité enregistrée localement.',delete:'Annuler l’activité',view:'Détails',historyTitle:'Historique des opérations',settingsTitle:'Jours et heures de travail',workStart:'Début',workEnd:'Fin',workDays:'Jours ouvrés',saveSettings:'Enregistrer les horaires',exportOk:'Sauvegarde préparée.',importConfirm:'La restauration remplacera les données actuelles. Continuer ?',importOk:'Sauvegarde restaurée.',overdue:'Tâches en retard',free:'Créneaux libres',busyLabel:'Occupé',suggestWhy:'Créneau libre pendant les heures ouvrées, sans chevauchement.',historyEmpty:'Aucune opération enregistrée.',statsTitle:'Indicateurs',dailyReport:'Rapport',load:'Occupation',hours:'h',monthDays:'Jours',assistant:'Assistant du programme',ask:'Question sur le programme du directeur...',askBtn:'Analyser',assistantHint:'Assistant IA connecté à OpenAI via une passerelle sécurisée. Votre question et un résumé du programme sont transmis pour analyse. N’envoyez pas de données confidentielles.',meetingFields:'Réunion et suivi',visitFields:'Accueil / visite',attachmentsHint:'Les petits fichiers joints sont conservés dans la base du navigateur.',dateRange:'Période',filter:'Filtrer',allStatus:'Tous les états',saveFail:'Échec de sauvegarde dans la base du navigateur.'}
+};
+function pt(k){return (plannerText[currentLang]||plannerText.fr)[k]||plannerText.fr[k]||k;}
+function plannerDbOpen(){return new Promise((resolve,reject)=>{if(!('indexedDB' in window)){reject(new Error('IndexedDB indisponible'));return;}const req=indexedDB.open(PLANNER_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(PLANNER_STORE))req.result.createObjectStore(PLANNER_STORE);};req.onsuccess=()=>{plannerDb=req.result;resolve(plannerDb)};req.onerror=()=>reject(req.error);});}
+async function plannerLoad(){try{await plannerDbOpen();const data=await new Promise((resolve,reject)=>{const tx=plannerDb.transaction(PLANNER_STORE,'readonly');const r=tx.objectStore(PLANNER_STORE).get(PLANNER_KEY);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});if(data&&Array.isArray(data.events))plannerState={...plannerState,...data};}catch(e){console.error('Planner IndexedDB:',e);const raw=localStorage.getItem('amanet_director_planner_fallback');if(raw){try{plannerState=JSON.parse(raw)}catch(_){}}}plannerRender();}
+async function plannerSave(){plannerState.lastSaved=new Date().toISOString();try{if(!plannerDb)await plannerDbOpen();await new Promise((resolve,reject)=>{const tx=plannerDb.transaction(PLANNER_STORE,'readwrite');tx.objectStore(PLANNER_STORE).put(plannerState,PLANNER_KEY);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});}catch(e){try{localStorage.setItem('amanet_director_planner_fallback',JSON.stringify(plannerState));}catch(_){alert(pt('saveFail'));throw e;}}}
+function plannerUid(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function plannerEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function plannerDate(d){return new Date(d+'T12:00:00')}
+function plannerISO(d){return d.toISOString().slice(0,10)}
+function plannerToday(){return plannerISO(new Date())}
+function plannerActive(e){return e.status!=='cancelled'}
 function plannerOverlap(a,b){return a.date===b.date && a.start<b.end && b.start<a.end && plannerActive(b)}
 function plannerConflicts(candidate,ignoreId=null){return plannerState.events.filter(e=>e.id!==ignoreId&&plannerOverlap(candidate,e));}
 function plannerLog(action,event,extra=''){plannerState.history.unshift({id:plannerUid(),at:new Date().toISOString(),action,eventId:event?.id||'',title:event?.title||'',extra, snapshot:event?JSON.parse(JSON.stringify(event)):null});if(plannerState.history.length>1500)plannerState.history.length=1500;}
@@ -137,3 +1376,82 @@ async function assistantSend(){
 async function plannerAsk(){
  const q=(document.getElementById('plannerAsk')?.value||'').trim(),out=document.getElementById('plannerAnswer'),status=document.getElementById('plannerAiStatus'),btn=document.getElementById('plannerAskBtn');
  if(!q||!out)return;
+ if(btn){btn.disabled=true;btn.textContent=currentLang==='ar'?'جارٍ التحليل…':'Analyse…';}
+ if(status)status.textContent=currentLang==='ar'?'جارٍ الاتصال بالمساعد الذكي…':'Connexion à l’assistant IA…';
+ out.innerHTML='';
+ const events=plannerState.events.filter(plannerActive).slice(0,35).map(e=>({date:e.date,start:e.start,end:e.end,title:e.title,type:e.type,status:e.status,deadline:e.deadline||''}));
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),70000);
+ try{
+  const response=await fetch(AMANET_AI_API+'/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,language:currentLang,context:{today:plannerToday(),workHours:{start:plannerState.settings.start,end:plannerState.settings.end},activities:events}}),signal:controller.signal});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'AI service error');
+  if(!data.answer)throw new Error('No answer');
+  out.innerHTML='<div class="planner-success" style="margin-top:10px;white-space:pre-wrap">'+plannerEsc(data.answer)+'</div>';
+  if(status)status.textContent=currentLang==='ar'?'تم الاتصال بنجاح · '+(data.model||'OpenAI'):'Connexion réussie · '+(data.model||'OpenAI');
+ }catch(error){
+  const local=plannerLocalAnswer(q);
+  out.innerHTML='<div class="planner-success" style="margin-top:10px;white-space:pre-wrap">'+plannerEsc(local)+'</div><p class="planner-muted">'+plannerEsc(currentLang==='ar'?'تعذر الوصول إلى OpenAI: '+error.message+' — عُرض التحليل المحلي بدلاً منه.':'OpenAI indisponible : '+error.message+' — analyse locale affichée à la place.')+'</p>';
+  if(status)status.textContent=currentLang==='ar'?'وضع محلي: لم يكتمل اتصال الذكاء الاصطناعي.':'Mode local : la connexion IA n’a pas abouti.';
+ }finally{clearTimeout(timeout);if(btn){btn.disabled=false;btn.textContent=pt('askBtn');}}
+}
+function plannerExport(){const data={app:'Amanet Director Planner',version:1,exportedAt:new Date().toISOString(),state:plannerState};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='programme-directeur-backup-'+plannerToday()+'.json';a.click();URL.revokeObjectURL(url);}
+async function plannerImport(ev){const f=ev.target.files?.[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!data.state||!Array.isArray(data.state.events)||!Array.isArray(data.state.history)||!confirm(pt('importConfirm')))return;plannerState={...plannerState,...data.state};await plannerSave();plannerRender();alert(pt('importOk'));}catch(e){alert(currentLang==='ar'?'ملف النسخة الاحتياطية غير صالح.':'Fichier de sauvegarde invalide.');}finally{ev.target.value='';}}
+// Hook language refresh and initialize the independent database without altering other modules.
+const plannerOriginalTranslateUI=translateUI;
+translateUI=function(){plannerOriginalTranslateUI();plannerTranslate();if(plannerDb)plannerRender();};
+plannerReady=plannerLoad();
+plannerReady.then(()=>plannerCheckAi()).catch(()=>{});
+
+// Init UI
+loadCoreData();
+document.getElementById("jDate").value = new Date().toISOString().slice(0,10);
+document.getElementById("taskDate").value = new Date().toISOString().slice(0,10);
+translateUI();
+renderArchiveBoxes();
+renderJournal();
+renderTasks();
+renderVisitors();
+
+// Register the PWA service worker for installation and offline app shell.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((error) => console.error("PWA service worker registration failed:", error));
+  });
+}
+
+let amanetInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  amanetInstallPrompt = event;
+  const button = document.getElementById("amanetInstallButton");
+  if (button) button.hidden = false;
+});
+window.addEventListener("appinstalled", () => {
+  amanetInstallPrompt = null;
+  const button = document.getElementById("amanetInstallButton");
+  if (button) button.hidden = true;
+});
+window.addEventListener("DOMContentLoaded", () => {
+  if (document.getElementById("amanetInstallButton")) return;
+  const button = document.createElement("button");
+  button.id = "amanetInstallButton";
+  button.type = "button";
+  button.textContent = currentLang === "ar" ? "تثبيت التطبيق" : "Installer l’application";
+  button.setAttribute("aria-label", "Installer Amanet de Direction");
+  button.style.cssText = "position:fixed;z-index:10000;bottom:52px;right:18px;border:0;border-radius:24px;padding:12px 18px;background:#173f74;color:#fff;font-weight:700;box-shadow:0 4px 16px #0003;cursor:pointer";
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    if (!amanetInstallPrompt) {
+      alert(currentLang === "ar" ? "إذا لم تظهر نافذة التثبيت، افتح قائمة Chrome أو Edge ثم اختر «تثبيت أمانة المديرية» أو «Install app»." : "Si la fenêtre ne s’ouvre pas, ouvrez le menu Chrome ou Edge puis choisissez « Installer l’application ».");
+      return;
+    }
+    amanetInstallPrompt.prompt();
+    await amanetInstallPrompt.userChoice;
+    amanetInstallPrompt = null;
+    button.hidden = true;
+  });
+  document.body.appendChild(button);
+});
+</script>
+</body>
+</html>
