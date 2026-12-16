@@ -1,4 +1,4 @@
-const CACHE_NAME = "amanet-direction-pwa-v3";
+const CACHE_NAME = "amanet-direction-pwa-v4-ai";
 const APP_SHELL = [
   "./",
   "./index.html",
