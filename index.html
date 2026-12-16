@@ -1380,6 +1380,40 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch((error) => console.error("PWA service worker registration failed:", error));
   });
 }
+
+let amanetInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  amanetInstallPrompt = event;
+  const button = document.getElementById("amanetInstallButton");
+  if (button) button.hidden = false;
+});
+window.addEventListener("appinstalled", () => {
+  amanetInstallPrompt = null;
+  const button = document.getElementById("amanetInstallButton");
+  if (button) button.hidden = true;
+});
+window.addEventListener("DOMContentLoaded", () => {
+  if (document.getElementById("amanetInstallButton")) return;
+  const button = document.createElement("button");
+  button.id = "amanetInstallButton";
+  button.type = "button";
+  button.textContent = currentLang === "ar" ? "تثبيت التطبيق" : "Installer l’application";
+  button.setAttribute("aria-label", "Installer Amanet de Direction");
+  button.style.cssText = "position:fixed;z-index:10000;bottom:52px;right:18px;border:0;border-radius:24px;padding:12px 18px;background:#173f74;color:#fff;font-weight:700;box-shadow:0 4px 16px #0003;cursor:pointer";
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    if (!amanetInstallPrompt) {
+      alert(currentLang === "ar" ? "إذا لم تظهر نافذة التثبيت، افتح قائمة Chrome أو Edge ثم اختر «تثبيت أمانة المديرية» أو «Install app»." : "Si la fenêtre ne s’ouvre pas, ouvrez le menu Chrome ou Edge puis choisissez « Installer l’application ».");
+      return;
+    }
+    amanetInstallPrompt.prompt();
+    await amanetInstallPrompt.userChoice;
+    amanetInstallPrompt = null;
+    button.hidden = true;
+  });
+  document.body.appendChild(button);
+});
 </script>
 </body>
 </html>
