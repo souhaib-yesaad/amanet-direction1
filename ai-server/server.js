@@ -297,7 +297,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     const result = outcome.data;
-    const answer = extractText(result);
+    const answer = outcome.provider === "groq" ? outcome.answer : extractText(result);
     if (!answer) return send(res, 502, { error: "لم يُرجع النموذج إجابة نصية. حاول مرة أخرى." }, origin);
     return send(res, 200, { answer, provider: outcome.provider, model: outcome.provider === "groq" ? GROQ_MODEL : OPENAI_MODEL }, origin);
   } catch (error) {
