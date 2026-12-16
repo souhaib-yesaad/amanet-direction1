@@ -1369,7 +1369,7 @@ async function assistantSend(){
   finally{clearTimeout(timer);}
   if(!response.ok)throw new Error(data.error||'Service indisponible');
   if(!data.answer)throw new Error('Réponse vide');
-  assistantPendingProposal=assistantNormalizeProposal(data.actionProposal);let reply=data.answer||'';if(data.actionProposal&&!assistantPendingProposal)reply+=(currentLang==='ar'?'\\nلم أعتمد الموعد لأن بياناته غير مكتملة أو غير صالحة.':'\\nLa proposition n’a pas été retenue car ses données sont incomplètes ou invalides.');assistantHistory.push({role:'assistant',content:reply});if(assistantHistory.length>16)assistantHistory=assistantHistory.slice(-16);
+  assistantPendingProposal=assistantNormalizeProposal(data.actionProposal);let reply=data.answer||'';if(data.actionProposal&&!assistantPendingProposal)reply+=(currentLang==='ar'?'\nلم أعتمد الموعد لأن بياناته غير مكتملة أو غير صالحة.':'\nLa proposition n’a pas été retenue car ses données sont incomplètes ou invalides.');assistantHistory.push({role:'assistant',content:reply});if(assistantHistory.length>16)assistantHistory=assistantHistory.slice(-16);
  }catch(error){assistantHistory.push({role:'assistant',content:(currentLang==='ar'?'تعذر الاتصال بالمساعد الذكي: ':'Impossible de joindre l’assistant IA : ')+error.message});if(assistantHistory.length>16)assistantHistory=assistantHistory.slice(-16);}
  finally{if(btn){btn.disabled=false;btn.textContent=currentLang==='ar'?'إرسال إلى المساعد':'Envoyer à l’assistant';}assistantRender();}
 }
