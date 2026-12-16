@@ -244,6 +244,7 @@ body[dir="rtl"] .mail-shell,body[dir="rtl"] .mail-modal-box{direction:rtl}
       <button data-view="smart" data-fr="Tableau Intelligent" data-ar="لوحة ذكية">Tableau Intelligent</button>
       <button data-view="planner" data-fr="Programme du Directeur" data-ar="برنامج المدير">Programme du Directeur</button>
       <button data-view="mail" data-fr="Courrier & Correspondance" data-ar="البريد والمراسلات">Courrier & Correspondance</button>
+      <button data-view="assistant" data-fr="Assistant IA" data-ar="المساعد الذكي">Assistant IA</button>
     </nav>
   </div>
 
@@ -330,6 +331,12 @@ body[dir="rtl"] .mail-shell,body[dir="rtl"] .mail-modal-box{direction:rtl}
         <button class="menu-item" onclick="plannerOpenForm()" data-fr="Nouvelle activité" data-ar="إضافة نشاط جديد">Nouvelle activité</button>
         <button class="menu-item" onclick="plannerSetView('week')" data-fr="Calendrier hebdomadaire" data-ar="التقويم الأسبوعي">Calendrier hebdomadaire</button>
         <button class="menu-item" onclick="plannerShowHistory()" data-fr="Historique & Archives" data-ar="السجل والأرشيف">Historique & Archives</button>
+      </div>
+
+      <div id="menu-assistant" class="submenu-group" style="display:none;">
+        <div class="group-title" data-fr="Assistant administratif" data-ar="المساعد الإداري">Assistant administratif</div>
+        <button class="menu-item active" data-section="assistant" data-fr="Assistant IA" data-ar="المساعد الذكي">Assistant IA</button>
+        <div class="planner-muted" style="padding:8px 12px" data-fr="Aide à la rédaction, aux rapports et à l’organisation." data-ar="مساعدة في الصياغة والتقارير والتنظيم.">Aide à la rédaction, aux rapports et à l’organisation.</div>
       </div>
     </aside>
 
@@ -577,6 +584,38 @@ body[dir="rtl"] .mail-shell,body[dir="rtl"] .mail-modal-box{direction:rtl}
         </div>
       </section>
 
+      <!-- GENERAL ADMINISTRATIVE AI ASSISTANT -->
+      <section class="panel-section" id="assistantPanel" style="padding:0;background:#f4f6f8;">
+        <div class="mail-shell">
+          <header class="mail-head">
+            <div><h2 data-fr="Assistant administratif intelligent" data-ar="المساعد الإداري الذكي">Assistant administratif intelligent</h2>
+              <p data-fr="Rédaction, rapports, procès-verbaux, synthèses et organisation du travail." data-ar="صياغة المراسلات والتقارير والمحاضر والتلخيص وتنظيم العمل الإداري.">Rédaction, rapports, procès-verbaux, synthèses et organisation du travail.</p></div>
+            <div class="mail-head-actions"><button class="mail-btn" onclick="showSection('home')" data-fr="← Accueil" data-ar="← الرئيسية">← Accueil</button></div>
+          </header>
+          <div class="mail-body">
+            <div class="planner-card">
+              <div id="assistantAiStatus" class="planner-muted" role="status" aria-live="polite" style="margin-bottom:12px">Vérification de la connexion IA…</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+                <button class="mail-btn" onclick="assistantQuick('Rédige une correspondance administrative officielle, claire et professionnelle à partir des informations suivantes :')" data-fr="Rédiger une correspondance" data-ar="صياغة مراسلة إدارية">Rédiger une correspondance</button>
+                <button class="mail-btn" onclick="assistantQuick('Prépare un rapport administratif structuré à partir des informations suivantes :')" data-fr="Préparer un rapport" data-ar="إعداد تقرير إداري">Préparer un rapport</button>
+                <button class="mail-btn" onclick="assistantQuick('Rédige un procès-verbal de réunion avec objet, participants, points examinés, décisions et actions :')" data-fr="Procès-verbal" data-ar="تحرير محضر اجتماع">Procès-verbal</button>
+                <button class="mail-btn" onclick="assistantQuick('Analyse ces informations et propose des priorités et un plan d’action :')" data-fr="Analyser et organiser" data-ar="تحليل وتنظيم الأولويات">Analyser et organiser</button>
+              </div>
+              <div id="assistantChat" aria-live="polite" style="min-height:260px;max-height:48vh;overflow:auto;background:#fff;border:1px solid #dce3eb;border-radius:12px;padding:14px;margin-bottom:12px">
+                <div style="background:#eef4fb;border-radius:10px;padding:12px;white-space:pre-wrap" data-fr="Bonjour. Je peux vous aider à rédiger des courriers, préparer des rapports et procès-verbaux, résumer des textes et organiser les priorités. Saisissez votre demande ci-dessous." data-ar="مرحباً، يمكنني مساعدتك في صياغة المراسلات وإعداد التقارير ومحاضر الاجتماعات وتلخيص النصوص وتنظيم الأولويات. اكتب طلبك أدناه.">Bonjour. Je peux vous aider à rédiger des courriers, préparer des rapports et procès-verbaux, résumer des textes et organiser les priorités. Saisissez votre demande ci-dessous.</div>
+              </div>
+              <label for="assistantInput" style="display:block;font-weight:600;margin:8px 0" data-fr="Votre demande" data-ar="اكتب طلبك">Votre demande</label>
+              <textarea id="assistantInput" rows="4" style="width:100%;box-sizing:border-box;resize:vertical" placeholder="Décrivez votre demande ou collez le texte à traiter…" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();assistantSend();}"></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px">
+                <small class="planner-muted" data-fr="Ctrl + Entrée pour envoyer. Les échanges ne sont pas enregistrés dans le programme." data-ar="Ctrl + Enter للإرسال. المحادثة لا تُحفظ ضمن بيانات البرنامج.">Ctrl + Entrée pour envoyer. Les échanges ne sont pas enregistrés dans le programme.</small>
+                <button class="mail-btn primary" id="assistantSendBtn" onclick="assistantSend()" data-fr="Envoyer à l’assistant" data-ar="إرسال إلى المساعد">Envoyer à l’assistant</button>
+              </div>
+              <p class="planner-muted" style="margin-top:12px" data-fr="Confidentialité : les textes envoyés sont transmis à OpenAI pour générer une réponse. Évitez les données personnelles sensibles et les informations confidentielles de l’entreprise." data-ar="الخصوصية: النصوص المرسلة تُنقل إلى OpenAI لإنشاء الإجابة. تجنب إرسال البيانات الشخصية الحساسة والمعلومات السرية للمؤسسة.">Confidentialité : les textes envoyés sont transmis à OpenAI pour générer une réponse. Évitez les données personnelles sensibles et les informations confidentielles de l’entreprise.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- INDEPENDENT MAIL & CORRESPONDENCE MODULE -->
       <section class="panel-section" id="mailPanel" style="padding:0;background:#f4f6f8;">
         <div class="mail-shell">
@@ -721,6 +760,7 @@ function showSection(section) {
   if(section === 'archive') { document.getElementById("archiveInsideView").style.display = "none"; document.getElementById("archiveBoxesView").style.display = "block"; renderArchiveBoxes(); }
   if(section === 'smart') renderSmartDashboard();
   if(section === 'planner') plannerRender();
+  if(section === 'assistant') assistantCheckAi();
   if(section === 'mail') { mailSetTab('dashboard'); mailRender(); }
 }
 
@@ -1257,7 +1297,41 @@ async function plannerCheckAi(){
   status.textContent=d.configured?(currentLang==='ar'?'متصل بخدمة OpenAI · '+d.model:'Connecté à OpenAI · '+d.model):(currentLang==='ar'?'الخادم جاهز، لكن مفتاح OpenAI لم يُضف بعد.':'Serveur prêt, mais la clé OpenAI n’est pas encore configurée.');
  }catch(e){status.textContent=currentLang==='ar'?'المساعد السحابي غير متاح حالياً؛ سيبقى التحليل المحلي متاحاً.':'Assistant cloud indisponible ; l’analyse locale reste disponible.';}
 }
-async function plannerAsk(){
+async let assistantHistory=[];
+function assistantQuick(promptText){const box=document.getElementById('assistantInput');if(!box)return;box.value=promptText+'\\n\\n';box.focus();}
+function assistantRender(){
+ const chat=document.getElementById('assistantChat');if(!chat)return;
+ chat.innerHTML='';
+ if(!assistantHistory.length){const welcome=document.createElement('div');welcome.className='planner-muted';welcome.textContent=currentLang==='ar'?'ابدأ بكتابة طلبك.':'Commencez par écrire votre demande.';chat.appendChild(welcome);return;}
+ assistantHistory.forEach(item=>{const bubble=document.createElement('div');bubble.style.cssText='white-space:pre-wrap;padding:12px;margin:8px 0;border-radius:10px;line-height:1.65;max-width:92%;'+(item.role==='assistant'?'background:#eef4fb;margin-right:auto;':'background:#e7f4ec;margin-left:auto;');bubble.textContent=item.content;chat.appendChild(bubble);});
+ chat.scrollTop=chat.scrollHeight;
+}
+async function assistantCheckAi(){
+ const status=document.getElementById('assistantAiStatus');if(!status)return;
+ status.textContent=currentLang==='ar'?'جارٍ التحقق من اتصال المساعد الذكي…':'Vérification de la connexion IA…';
+ try{const r=await fetch(AMANET_AI_API+'/health',{cache:'no-store'});if(!r.ok)throw new Error('health');const d=await r.json();
+ status.textContent=d.configured?(currentLang==='ar'?'متصل بخدمة OpenAI · '+d.model:'Connecté à OpenAI · '+d.model):(currentLang==='ar'?'الخادم جاهز؛ أضف مفتاح OpenAI في إعدادات Render.':'Passerelle prête ; ajoutez la clé OpenAI dans les paramètres Render.');
+ }catch(e){status.textContent=currentLang==='ar'?'الخادم غير متاح حالياً.':'Passerelle momentanément indisponible.';}
+}
+async function assistantSend(){
+ const box=document.getElementById('assistantInput'),btn=document.getElementById('assistantSendBtn'),q=(box?.value||'').trim();if(!q)return;
+ const previous=assistantHistory.slice(-8);
+ assistantHistory.push({role:'user',content:q});if(assistantHistory.length>16)assistantHistory=assistantHistory.slice(-16);
+ box.value='';assistantRender();
+ const chat=document.getElementById('assistantChat'),waiting=document.createElement('div');waiting.className='planner-muted';waiting.textContent=currentLang==='ar'?'المساعد يكتب الإجابة…':'L’assistant prépare une réponse…';chat.appendChild(waiting);chat.scrollTop=chat.scrollHeight;
+ if(btn){btn.disabled=true;btn.textContent=currentLang==='ar'?'جارٍ الإرسال…':'Envoi…';}
+ try{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),70000);
+  let response,data;
+  try{response=await fetch(AMANET_AI_API+'/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,language:currentLang,history:previous,context:{}}),signal:controller.signal});data=await response.json().catch(()=>({}));}
+  finally{clearTimeout(timer);}
+  if(!response.ok)throw new Error(data.error||'Service indisponible');
+  if(!data.answer)throw new Error('Réponse vide');
+  assistantHistory.push({role:'assistant',content:data.answer});if(assistantHistory.length>16)assistantHistory=assistantHistory.slice(-16);
+ }catch(error){assistantHistory.push({role:'assistant',content:(currentLang==='ar'?'تعذر الاتصال بالمساعد الذكي: ':'Impossible de joindre l’assistant IA : ')+error.message});if(assistantHistory.length>16)assistantHistory=assistantHistory.slice(-16);}
+ finally{if(btn){btn.disabled=false;btn.textContent=currentLang==='ar'?'إرسال إلى المساعد':'Envoyer à l’assistant';}assistantRender();}
+}
+function plannerAsk(){
  const q=(document.getElementById('plannerAsk')?.value||'').trim(),out=document.getElementById('plannerAnswer'),status=document.getElementById('plannerAiStatus'),btn=document.getElementById('plannerAskBtn');
  if(!q||!out)return;
  if(btn){btn.disabled=true;btn.textContent=currentLang==='ar'?'جارٍ التحليل…':'Analyse…';}
