@@ -1298,7 +1298,7 @@ async function plannerCheckAi(){
  }catch(e){status.textContent=currentLang==='ar'?'المساعد السحابي غير متاح حالياً؛ سيبقى التحليل المحلي متاحاً.':'Assistant cloud indisponible ; l’analyse locale reste disponible.';}
 }
 async let assistantHistory=[];
-function assistantQuick(promptText){const box=document.getElementById('assistantInput');if(!box)return;box.value=promptText+'\\n\\n';box.focus();}
+function assistantQuick(promptText){const box=document.getElementById('assistantInput');if(!box)return;box.value=promptText+String.fromCharCode(10,10);box.focus();}
 function assistantRender(){
  const chat=document.getElementById('assistantChat');if(!chat)return;
  chat.innerHTML='';
