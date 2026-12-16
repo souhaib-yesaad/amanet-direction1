@@ -316,7 +316,7 @@ const server = http.createServer(async (req, res) => {
     if (!answer) return send(res, 502, { error: "لم يُرجع النموذج إجابة نصية. حاول مرة أخرى." }, origin);
     if (body.actionMode === true) {
       try {
-        const cleaned = answer.replace(/^\\s*```(?:json)?\\s*/i, "").replace(/\\s*```\\s*$/, "").trim();
+        const cleaned = answer.replace(/^\s*```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "").trim();
         const proposal = JSON.parse(cleaned);
         if (!proposal || !["create_event", "none"].includes(proposal.action) || typeof proposal.message !== "string") throw new Error("Invalid action proposal");
         if (proposal.action === "create_event" && (!proposal.event || typeof proposal.event !== "object")) throw new Error("Missing event");
