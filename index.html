@@ -4,6 +4,10 @@
 <meta name="data-architecture" content="local-first; IndexedDB; future API adapter">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173f74">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon.svg">
 <title>Amanet de Direction — Système Intégré</title>
 <style>
 :root{
@@ -1297,7 +1301,7 @@ async function plannerCheckAi(){
   status.textContent=d.configured?(currentLang==='ar'?'متصل بخدمة OpenAI · '+d.model:'Connecté à OpenAI · '+d.model):(currentLang==='ar'?'الخادم جاهز، لكن مفتاح OpenAI لم يُضف بعد.':'Serveur prêt, mais la clé OpenAI n’est pas encore configurée.');
  }catch(e){status.textContent=currentLang==='ar'?'المساعد السحابي غير متاح حالياً؛ سيبقى التحليل المحلي متاحاً.':'Assistant cloud indisponible ; l’analyse locale reste disponible.';}
 }
-async let assistantHistory=[];
+let assistantHistory=[];
 function assistantQuick(promptText){const box=document.getElementById('assistantInput');if(!box)return;box.value=promptText+String.fromCharCode(10,10);box.focus();}
 function assistantRender(){
  const chat=document.getElementById('assistantChat');if(!chat)return;
@@ -1369,6 +1373,13 @@ renderArchiveBoxes();
 renderJournal();
 renderTasks();
 renderVisitors();
+
+// Register the PWA service worker for installation and offline app shell.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((error) => console.error("PWA service worker registration failed:", error));
+  });
+}
 </script>
 </body>
 </html>
